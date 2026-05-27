@@ -56,3 +56,9 @@
 - UI responsive TV/mobile.
 - Composants partagés `Button`, `CardView`, `LoadingScreen`, `ProgressBar`.
 - Documentation de lancement et validation.
+
+## v1.0-final
+
+- Version locale prête à tester.
+- Builds web/server validés.
+- Serveur autoritaire, variantes, plateau TV, main smartphone et Docker Compose.
