@@ -32,3 +32,9 @@
 - Interface TV `/host`.
 - Plateau Phaser redimensionnable.
 - Progression des joueurs, journal d'événements, météo et tour actuel.
+
+## v0.6-mobile-hand
+
+- Interface smartphone `/join/:roomCode`.
+- Main privée reçue via `game:private-state`.
+- Intentions piocher, jouer, défausser et fin de tour.
