@@ -23,6 +23,8 @@ Ouvrir:
 - Smartphone: scanner le QR code ou ouvrir `http://localhost:5173/join/CODE`
 - API santé: `http://localhost:4000/health`
 
+Depuis un smartphone réel, utiliser l'adresse réseau affichée par Vite, par exemple `http://192.168.x.x:5173`. Le client Socket.IO déduit automatiquement `http://192.168.x.x:4000`.
+
 ## Validation
 
 ```bash
@@ -37,6 +39,8 @@ docker compose config
 ```bash
 docker compose up --build
 ```
+
+Pour forcer une URL API publique en production, renseigner `VITE_SERVER_URL`. En local réseau, laisser cette variable vide.
 
 Services:
 
@@ -76,4 +80,3 @@ Le dépôt contient des tags progressifs:
 - `v0.8-docker`
 - `v0.9-polish`
 - `v1.0-final`
-

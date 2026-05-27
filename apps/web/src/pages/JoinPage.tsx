@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { PrivatePlayerState, PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, LoadingScreen } from "@road-party/ui";
+import { ConnectionGate } from "../features/game/ConnectionGate";
 import { PlayerHand } from "../features/player/PlayerHand";
 import { useSocket } from "../socket/useSocket";
 
@@ -9,7 +10,7 @@ const tokenKey = "road-party-player-token";
 
 export function JoinPage() {
   const { roomCode: routeRoomCode } = useParams();
-  const { socket, connected } = useSocket();
+  const { socket, connected, connectionError } = useSocket();
   const [roomCode, setRoomCode] = useState(routeRoomCode ?? "");
   const [name, setName] = useState("");
   const [room, setRoom] = useState<RoomPublicState>();
@@ -65,6 +66,7 @@ export function JoinPage() {
     socket.emit("game:action", { roomCode: room.code, action });
   }
 
+  if (!connected && connectionError) return <ConnectionGate message={connectionError} onRetry={() => socket.connect()} />;
   if (!connected) return <LoadingScreen />;
 
   if (!room || !privateState) {

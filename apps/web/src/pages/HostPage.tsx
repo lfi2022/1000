@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PublicGameState, RoomPublicState, VariantMode } from "@road-party/shared";
 import { Button, LoadingScreen } from "@road-party/ui";
+import { ConnectionGate } from "../features/game/ConnectionGate";
 import { variants } from "../features/game/variants";
 import { HostDashboard } from "../features/host/HostDashboard";
 import { useSocket } from "../socket/useSocket";
 
 export function HostPage() {
-  const { socket, connected } = useSocket();
+  const { socket, connected, connectionError } = useSocket();
   const [room, setRoom] = useState<RoomPublicState>();
   const [game, setGame] = useState<PublicGameState>();
   const [variantMode, setVariantMode] = useState<VariantMode>("classic");
@@ -38,6 +39,7 @@ export function HostPage() {
     if (room) socket.emit("game:start", { roomCode: room.code });
   }
 
+  if (!connected && connectionError) return <ConnectionGate message={connectionError} onRetry={() => socket.connect()} />;
   if (!connected) return <LoadingScreen />;
 
   if (!room) {
@@ -69,4 +71,3 @@ export function HostPage() {
 
   return <HostDashboard room={room} game={game} joinUrl={joinUrl} onStart={startGame} />;
 }
-

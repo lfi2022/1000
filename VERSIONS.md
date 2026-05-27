@@ -62,3 +62,10 @@
 - Version locale prête à tester.
 - Builds web/server validés.
 - Serveur autoritaire, variantes, plateau TV, main smartphone et Docker Compose.
+
+## v1.1-network-playable
+
+- Correction du chargement infini quand l'app est ouverte depuis un smartphone ou une IP réseau.
+- URL Socket.IO déduite automatiquement depuis l'hôte courant.
+- Écran d'erreur avec bouton de reconnexion au lieu d'un spinner infini.
+- Docker Compose laisse l'URL API dynamique par défaut en local.
