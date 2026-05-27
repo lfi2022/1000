@@ -50,3 +50,9 @@
 - Dockerfile serveur Node/Fastify.
 - Dockerfile web Nginx.
 - Docker Compose avec `web`, `server` et `db`.
+
+## v0.9-polish
+
+- UI responsive TV/mobile.
+- Composants partagés `Button`, `CardView`, `LoadingScreen`, `ProgressBar`.
+- Documentation de lancement et validation.
