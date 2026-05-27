@@ -19,3 +19,10 @@
 - Socket.IO typé avec événements client vers serveur et serveur vers client.
 - Séparation état public TV et état privé smartphone.
 - Reconnexion via token joueur conservé côté smartphone.
+
+## v0.4-game-core
+
+- Deck, pioche, défausse et distribution.
+- Validation serveur des tours et des cartes jouées.
+- Cartes distance, attaque, défense, immunité et spéciales.
+- Test Node natif sur le moteur de règles.
