@@ -26,3 +26,9 @@
 - Validation serveur des tours et des cartes jouées.
 - Cartes distance, attaque, défense, immunité et spéciales.
 - Test Node natif sur le moteur de règles.
+
+## v0.5-tv-board
+
+- Interface TV `/host`.
+- Plateau Phaser redimensionnable.
+- Progression des joueurs, journal d'événements, météo et tour actuel.
