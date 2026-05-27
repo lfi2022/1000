@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import type { PrivatePlayerState, PublicGameState, RoomPublicState } from "@road-party/shared";
+import { Button, LoadingScreen } from "@road-party/ui";
+import { PlayerHand } from "../features/player/PlayerHand";
+import { useSocket } from "../socket/useSocket";
+
+const tokenKey = "road-party-player-token";
+
+export function JoinPage() {
+  const { roomCode: routeRoomCode } = useParams();
+  const { socket, connected } = useSocket();
+  const [roomCode, setRoomCode] = useState(routeRoomCode ?? "");
+  const [name, setName] = useState("");
+  const [room, setRoom] = useState<RoomPublicState>();
+  const [game, setGame] = useState<PublicGameState>();
+  const [privateState, setPrivateState] = useState<PrivatePlayerState>();
+  const [error, setError] = useState<string>();
+
+  const playerId = privateState?.playerId;
+  const normalizedCode = useMemo(() => roomCode.toUpperCase().trim(), [roomCode]);
+
+  useEffect(() => {
+    socket.on("room:updated", setRoom);
+    socket.on("game:state", setGame);
+    socket.on("game:private-state", (state) => {
+      localStorage.setItem(tokenKey, state.token);
+      setPrivateState(state);
+    });
+    socket.on("error:message", (payload) => setError(payload.message));
+    return () => {
+      socket.off("room:updated", setRoom);
+      socket.off("game:state", setGame);
+      socket.off("game:private-state");
+    };
+  }, [socket]);
+
+  function join() {
+    socket.emit(
+      "room:join",
+      { roomCode: normalizedCode, name, playerToken: localStorage.getItem(tokenKey) ?? undefined },
+      (response) => {
+        if (!response.ok) {
+          setError(response.error);
+          return;
+        }
+        localStorage.setItem(tokenKey, response.playerToken);
+        setRoom(response.room);
+        setPrivateState({ playerId: response.playerId, hand: [], canAct: false, token: response.playerToken });
+      },
+    );
+  }
+
+  function action(type: "DRAW_CARD" | "END_TURN") {
+    if (!playerId || !room) return;
+    socket.emit("game:action", { roomCode: room.code, action: { type, playerId } });
+  }
+
+  function cardAction(type: "PLAY_CARD" | "DISCARD_CARD", cardId: string, targetPlayerId?: string) {
+    if (!playerId || !room) return;
+    const action =
+      type === "PLAY_CARD"
+        ? { type, playerId, cardId, targetPlayerId }
+        : { type, playerId, cardId };
+    socket.emit("game:action", { roomCode: room.code, action });
+  }
+
+  if (!connected) return <LoadingScreen />;
+
+  if (!room || !privateState) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#10141f] px-5 text-white">
+        <section className="w-full max-w-sm">
+          <h1 className="text-3xl font-black">Rejoindre</h1>
+          <input
+            value={roomCode}
+            onChange={(event) => setRoomCode(event.target.value)}
+            placeholder="Code salon"
+            className="mt-5 w-full rounded-md border border-white/10 bg-white/[0.06] px-4 py-3 uppercase text-white"
+          />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Pseudo"
+            className="mt-3 w-full rounded-md border border-white/10 bg-white/[0.06] px-4 py-3 text-white"
+          />
+          {error ? <p className="mt-3 text-rose-300">{error}</p> : null}
+          <Button className="mt-5 w-full" disabled={!normalizedCode || !name.trim()} onClick={join}>Entrer</Button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <PlayerHand
+      game={game}
+      privateState={privateState}
+      onDraw={() => action("DRAW_CARD")}
+      onEndTurn={() => action("END_TURN")}
+      onDiscard={(cardId) => cardAction("DISCARD_CARD", cardId)}
+      onPlay={(cardId, targetPlayerId) => cardAction("PLAY_CARD", cardId, targetPlayerId)}
+    />
+  );
+}

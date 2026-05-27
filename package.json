@@ -1,0 +1,25 @@
+{
+  "name": "road-party-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.4",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @road-party/server --filter @road-party/web dev",
+    "dev:server": "pnpm --filter @road-party/server dev",
+    "dev:web": "pnpm --filter @road-party/web dev",
+    "build": "pnpm -r --sort build",
+    "check": "pnpm -r --sort check",
+    "test": "pnpm -r --sort test",
+    "lint": "pnpm -r --sort lint",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up --build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.34.0"
+  }
+}
