@@ -44,3 +44,9 @@
 - Modes classic, chaos, turbo et weather.
 - Paramètres joueurs, cartes de départ, distance cible, météo et multiplicateurs de deck.
 - Page `/admin` de consultation des variantes.
+
+## v0.8-docker
+
+- Dockerfile serveur Node/Fastify.
+- Dockerfile web Nginx.
+- Docker Compose avec `web`, `server` et `db`.
