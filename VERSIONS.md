@@ -7,3 +7,9 @@
 - Workspaces `apps/web`, `apps/server`, `packages/shared`, `packages/game-core`, `packages/ui`.
 - TypeScript strict, ESLint et Prettier configurés.
 
+## v0.2-lobby
+
+- Création de salon depuis `/host`.
+- Code de salon et QR code.
+- Rejoindre depuis `/join/:roomCode`.
+- Liste des joueurs connectés diffusée à la TV.
