@@ -38,3 +38,9 @@
 - Interface smartphone `/join/:roomCode`.
 - Main privée reçue via `game:private-state`.
 - Intentions piocher, jouer, défausser et fin de tour.
+
+## v0.7-variants
+
+- Modes classic, chaos, turbo et weather.
+- Paramètres joueurs, cartes de départ, distance cible, météo et multiplicateurs de deck.
+- Page `/admin` de consultation des variantes.
