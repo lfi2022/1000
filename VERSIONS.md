@@ -13,3 +13,9 @@
 - Code de salon et QR code.
 - Rejoindre depuis `/join/:roomCode`.
 - Liste des joueurs connectés diffusée à la TV.
+
+## v0.3-realtime
+
+- Socket.IO typé avec événements client vers serveur et serveur vers client.
+- Séparation état public TV et état privé smartphone.
+- Reconnexion via token joueur conservé côté smartphone.
