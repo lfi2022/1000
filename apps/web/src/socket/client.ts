@@ -6,8 +6,7 @@ export type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 function resolveServerUrl(): string {
   const configured = import.meta.env.VITE_SERVER_URL as string | undefined;
   if (configured && configured.trim().length > 0) return configured;
-  const { protocol, hostname } = window.location;
-  return `${protocol}//${hostname}:4000`;
+  return window.location.origin;
 }
 
 export function createSocket(): AppSocket {

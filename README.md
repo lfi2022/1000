@@ -23,7 +23,7 @@ Ouvrir:
 - Smartphone: scanner le QR code ou ouvrir `http://localhost:5173/join/CODE`
 - API santé: `http://localhost:4000/health`
 
-Depuis un smartphone réel, utiliser l'adresse réseau affichée par Vite, par exemple `http://192.168.x.x:5173`. Le client Socket.IO déduit automatiquement `http://192.168.x.x:4000`.
+Depuis un smartphone réel, utiliser l'adresse réseau affichée par Vite, par exemple `http://192.168.x.x:5173`. Socket.IO passe par la même origine via `/socket.io`, donc le téléphone n'a pas besoin d'accéder directement au port `4000`.
 
 ## Validation
 
@@ -40,7 +40,7 @@ docker compose config
 docker compose up --build
 ```
 
-Pour forcer une URL API publique en production, renseigner `VITE_SERVER_URL`. En local réseau, laisser cette variable vide.
+Pour forcer une URL API publique en production séparée, renseigner `VITE_SERVER_URL`. En local réseau et avec Docker Compose, laisser cette variable vide afin d'utiliser le proxy `/socket.io`.
 
 Services:
 

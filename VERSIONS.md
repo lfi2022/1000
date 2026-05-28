@@ -69,3 +69,10 @@
 - URL Socket.IO déduite automatiquement depuis l'hôte courant.
 - Écran d'erreur avec bouton de reconnexion au lieu d'un spinner infini.
 - Docker Compose laisse l'URL API dynamique par défaut en local.
+
+## v1.1.1-same-origin-socket
+
+- Socket.IO passe par `/socket.io` sur la même origine que le frontend.
+- Proxy Vite en développement vers le backend `localhost:4000`.
+- Proxy Nginx Docker vers le service `server`.
+- Corrige les smartphones qui peuvent charger `/join/:code` mais pas ouvrir le port backend `4000`.
