@@ -46,6 +46,26 @@ export const phaseLabel: Record<GamePhase, string> = {
   ended: "Partie terminee",
 };
 
+export function playerStateLabel(player: PublicPlayer | undefined): string {
+  if (!player) return "En attente";
+  if (player.status.includes("accident")) return "En panne";
+  if (player.status.includes("flat-tire")) return "Crevaison";
+  if (player.status.includes("out-of-fuel")) return "A sec";
+  if (player.status.includes("stopped")) return "A l'arret";
+  if (player.status.includes("speed-limited")) return "Embouteillage";
+  return "Roule";
+}
+
+export function playerStateTone(player: PublicPlayer | undefined): string {
+  if (!player) return "border-[#2b7cff]/50 bg-[#101a31] text-[#cfe8ff]";
+  if (player.status.some((status) => status === "accident" || status === "flat-tire" || status === "out-of-fuel")) {
+    return "border-[#ff3d2e]/70 bg-[#2a0b10] text-[#ffb1aa]";
+  }
+  if (player.status.includes("stopped")) return "border-[#ffd447]/70 bg-[#2a2108] text-[#ffe58a]";
+  if (player.status.includes("speed-limited")) return "border-[#00d5ff]/70 bg-[#082235] text-[#a7ecff]";
+  return "border-[#7cff2f]/70 bg-[#10230c] text-[#caffb2]";
+}
+
 export function eventLabel(event: GameEvent, players: PublicPlayer[] = []): string {
   const playerName = (playerId?: string) => players.find((player) => player.id === playerId)?.name ?? "Un joueur";
 

@@ -190,3 +190,10 @@
 - Impossible de jouer une reparation si le joueur ne subit pas la panne correspondante.
 - Un joueur bloque doit reparer avec la bonne carte, jouer la protection pertinente ou defausser.
 - Le journal garde l'action principale du joueur en haut, avant les evenements automatiques de tour.
+
+## v1.5.6-player-status-landscape-hand
+
+- Etat joueur affiche sur la TV: roule, a l'arret, en panne, crevaison, a sec ou embouteillage.
+- Etat du joueur affiche aussi sur smartphone.
+- Main smartphone compacte en six colonnes pour voir les cartes sur une ligne.
+- Ecran smartphone force en paysage avec message clair en portrait.

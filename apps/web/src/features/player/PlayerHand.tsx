@@ -1,7 +1,7 @@
 import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@road-party/shared";
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
-import { eventLabel, uiText } from "../../i18n/fr";
+import { eventLabel, playerStateLabel, playerStateTone, uiText } from "../../i18n/fr";
 import { BrandMark } from "../brand/BrandMark";
 
 type PlayerHandProps = {
@@ -57,12 +57,25 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
 
   return (
     <section className="min-h-screen bg-[#050914] px-3 py-4 text-white sm:px-5">
+      <div className="fixed inset-0 z-30 grid place-items-center bg-[#050914] px-6 text-center text-white landscape:hidden">
+        <div>
+          <BrandMark compact className="mb-5 justify-center" />
+          <h1 className="text-2xl font-black">Passe ton telephone en paysage</h1>
+          <p className="mt-3 text-sm text-[#cfe8ff]">La main est optimisee pour afficher tes 6 cartes sur une seule ligne.</p>
+        </div>
+      </div>
+
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <BrandMark compact className="basis-full" />
+        <BrandMark compact className="basis-full sm:basis-auto" />
         <div>
           <p className="text-sm text-[#8eb8ff]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? uiText.yourTurn : uiText.waiting}</h1>
-          <p className="mt-1 text-sm text-[#cfe8ff]">{isStopped ? uiText.blockedLane : uiText.freeLane}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className={`rounded-sm border px-2 py-1 text-xs font-black uppercase ${playerStateTone(currentPlayer)}`}>
+              {playerStateLabel(currentPlayer)}
+            </span>
+            <p className="text-sm text-[#cfe8ff]">{isStopped ? uiText.blockedLane : uiText.freeLane}</p>
+          </div>
         </div>
         <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">{game?.roomCode}</div>
       </header>
@@ -71,13 +84,13 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
         La pioche est automatique au debut de ton tour. Joue une carte utile ou defausse pour passer au joueur suivant.
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-6 gap-1.5 sm:gap-2">
         {privateState?.hand.map((card) => {
           const canPlay = canUseCard(card);
           return (
-            <div key={card.id} className="space-y-2">
-              <CardView card={card} disabled={!canPlay} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
-              <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
+            <div key={card.id} className="min-w-0 space-y-1">
+              <CardView card={card} compact disabled={!canPlay} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
+              <Button className="min-h-0 w-full px-1 py-1 text-[10px] sm:text-xs" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
                 {uiText.discard}
               </Button>
             </div>
@@ -86,11 +99,11 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
       </div>
 
       {game?.log.length ? (
-        <section className="mt-6 rounded-md border border-[#2b7cff]/50 bg-[#081426] p-3 shadow-[0_0_20px_rgba(0,213,255,0.12)]">
+        <section className="mt-4 rounded-md border border-[#2b7cff]/50 bg-[#081426] p-3 shadow-[0_0_20px_rgba(0,213,255,0.12)]">
           <h2 className="text-sm font-bold uppercase tracking-normal text-[#8eb8ff]">Dernieres actions</h2>
-          <div className="mt-3 grid gap-2">
+          <div className="mt-2 grid gap-1.5">
             {game.log.slice(0, 5).map((event) => (
-              <p key={`${event.type}-${event.at}`} className="rounded-md bg-[#101a31] px-3 py-2 text-sm text-[#cfe8ff]">
+              <p key={`${event.type}-${event.at}`} className="rounded-md bg-[#101a31] px-3 py-1.5 text-xs text-[#cfe8ff] sm:text-sm">
                 {eventLabel(event, game.players)}
               </p>
             ))}
