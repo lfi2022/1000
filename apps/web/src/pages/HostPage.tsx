@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import type { PublicGameState, RoomPublicState, VariantMode } from "@road-party/shared";
+import type { PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, LoadingScreen } from "@road-party/ui";
 import { BrandMark, brand } from "../features/brand/BrandMark";
 import { ConnectionGate } from "../features/game/ConnectionGate";
-import { variants } from "../features/game/variants";
 import { HostDashboard } from "../features/host/HostDashboard";
-import { uiText, variantLabel } from "../i18n/fr";
+import { uiText } from "../i18n/fr";
 import { useSocket } from "../socket/useSocket";
 
 export function HostPage() {
   const { socket, connected, connectionError } = useSocket();
   const [room, setRoom] = useState<RoomPublicState>();
   const [game, setGame] = useState<PublicGameState>();
-  const [variantMode, setVariantMode] = useState<VariantMode>("classic");
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -31,7 +29,7 @@ export function HostPage() {
   }, [room]);
 
   function createRoom() {
-    socket.emit("room:create", { variantMode }, (response) => {
+    socket.emit("room:create", {}, (response) => {
       if (!response.ok) setError(response.error);
       else setRoom(response.room);
     });
@@ -55,22 +53,9 @@ export function HostPage() {
           <BrandMark className="mb-5" />
           <h1 className="text-4xl font-black">{uiText.createGame}</h1>
           <p className="mt-2 font-bold text-[#d56b1f]">{brand.slogan}</p>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            {variants.map((variant) => (
-              <button
-                key={variant.mode}
-                type="button"
-                onClick={() => setVariantMode(variant.mode)}
-                className={`rounded-md border p-4 text-left capitalize ${
-                  variantMode === variant.mode ? "border-[#2f8f5b] bg-[#e7f4d7]" : "border-[#e4cfa5] bg-[#fff8ea]"
-                }`}
-              >
-                <strong>{variantLabel[variant.mode]}</strong>
-                <p className="mt-1 text-sm text-[#6d563c]">
-                  {variant.minPlayers}-{variant.maxPlayers} joueurs
-                </p>
-              </button>
-            ))}
+          <div className="mt-6 rounded-md border border-[#2f8f5b] bg-[#e7f4d7] p-4">
+            <strong>Classique</strong>
+            <p className="mt-1 text-sm text-[#6d563c]">2-4 joueurs, objectif 1000 km, deck de base.</p>
           </div>
           {error ? <p className="mt-4 text-[#b94135]">{error}</p> : null}
           <Button className="mt-6 w-full" onClick={createRoom}>

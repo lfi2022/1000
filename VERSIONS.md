@@ -151,3 +151,11 @@
 - Cartes affichees en francais avec textes localises `fr` et prevision `en`.
 - Plateau TV Phaser remanie en piste perspective avec ligne d'arrivee et pions volumetriques.
 - Journal, meteo, variantes et statuts TV affiches en francais.
+
+## v1.5.1-classic-only-deck
+
+- References aux autres modes retirees de l'application et des docs courantes.
+- Mode classique unique cote frontend, moteur et types partages.
+- Deck de base recale sur la composition fournie: 108 cartes.
+- Cartes renommees: Ignition, Cale, Embouteillage, A sec, Breakdown, Crevaison, Garage, Quick Fix, Refill, Back on Track, distances et boucliers.
+- Cartes speciales retirees du moteur pour le moment.

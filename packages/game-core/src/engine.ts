@@ -16,8 +16,6 @@ import { randomUUID } from "node:crypto";
 import { createDeck, shuffleDeck } from "./cards/deck.js";
 import { resolveVariant } from "./variants/index.js";
 
-const weatherCycle: WeatherEvent[] = ["clear", "rain", "fog", "snow", "ice", "roadworks", "traffic"];
-
 export function createInitialGameState(roomCode: string, mode: VariantMode = "classic"): GameState {
   return {
     id: randomUUID(),
@@ -176,14 +174,12 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   const card = player.hand.find((candidate) => candidate.id === cardId);
   if (!card) return reject(state, player.id, "Carte introuvable dans ta main.");
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
-    return reject(state, player.id, "Il faut jouer Deviation avant de poser des kilometres.");
+    return reject(state, player.id, "Il faut jouer Ignition avant de poser des kilometres.");
   }
   if (card.type === "attack") {
     const attackError = validateAttackTarget(state, player.id, targetPlayerId, card.effect);
     if (attackError) return reject(state, player.id, attackError);
   }
-  if (card.type === "special" && !state.variants.allowSpecialCards) return reject(state, player.id, "Les cartes spéciales sont désactivées.");
-
   let players = state.players.map((candidate) =>
     candidate.id === player.id ? { ...candidate, hand: candidate.hand.filter((item) => item.id !== cardId) } : candidate,
   );
@@ -216,10 +212,6 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
         : candidate,
     );
   }
-  if (card.type === "special") {
-    players = applySpecial(players, player.id, card, state.discardPile);
-  }
-
   const winner = players.find((candidate) => candidate.distance >= state.variants.targetDistance);
   const played: GameEvent = { type: "card-played", playerId: player.id, card, targetPlayerId, at: Date.now() };
   const updated: GameState = {
@@ -262,30 +254,6 @@ function validateAttackTarget(
   return undefined;
 }
 
-function applySpecial(players: GamePlayer[], playerId: string, card: Card, discardPile: Card[]): GamePlayer[] {
-  if (card.effect === "clear-status") {
-    return players.map((candidate) =>
-      candidate.id === playerId
-        ? { ...candidate, status: candidate.status.filter((status) => status === "stopped" || status === "speed-limited") }
-        : candidate,
-    );
-  }
-  if (card.effect === "nitro") {
-    return players.map((candidate) => (candidate.id === playerId ? { ...candidate, distance: candidate.distance + 150 } : candidate));
-  }
-  if (card.effect === "toll") {
-    return players.map((candidate) =>
-      candidate.id === playerId || candidate.hand.length === 0 ? candidate : { ...candidate, hand: candidate.hand.slice(1) },
-    );
-  }
-  if (card.effect === "gps" && discardPile[0]) {
-    return players.map((candidate) =>
-      candidate.id === playerId ? { ...candidate, hand: [...candidate.hand, discardPile[0] as Card] } : candidate,
-    );
-  }
-  return players;
-}
-
 function canPlayDistance(player: GamePlayer, card: Card, weather: WeatherEvent): boolean {
   if (player.status.includes("stopped") && !player.immunities.includes("stopped")) return false;
   if (player.status.some((status) => status !== "speed-limited")) return false;
@@ -301,13 +269,8 @@ function endTurn(state: GameState, playerId: string): { state: GameState; events
   const nextPlayer = state.players[nextIndex];
   if (!nextPlayer) return reject(state, playerId, "Impossible de trouver le joueur suivant.");
   const events: GameEvent[] = [{ type: "turn-ended", playerId, nextPlayerId: nextPlayer.id, at: Date.now() }];
-  let weather = state.weather;
-  if (state.variants.allowWeatherEvents && Math.random() < 0.25) {
-    weather = weatherCycle[Math.floor(Math.random() * weatherCycle.length)] ?? "clear";
-    events.push({ type: "weather-changed", weather, at: Date.now() });
-  }
   return {
-    state: appendEvents({ ...state, currentPlayerId: nextPlayer.id, turnStartedAt: Date.now(), weather, hasDrawnThisTurn: false }, events),
+    state: appendEvents({ ...state, currentPlayerId: nextPlayer.id, turnStartedAt: Date.now(), hasDrawnThisTurn: false }, events),
     events,
   };
 }

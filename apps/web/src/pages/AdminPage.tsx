@@ -20,8 +20,6 @@ export function AdminPage() {
                 <dd>{variant.startingCards}</dd>
                 <dt>{uiText.objective}</dt>
                 <dd>{variant.targetDistance} km</dd>
-                <dt>{uiText.weather}</dt>
-                <dd>{variant.allowWeatherEvents ? uiText.active : uiText.inactive}</dd>
               </dl>
             </article>
           ))}

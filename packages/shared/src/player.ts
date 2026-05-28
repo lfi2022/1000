@@ -22,7 +22,7 @@ export type PrivatePlayerState = {
   token: string;
 };
 
-export type CardType = "distance" | "attack" | "defense" | "immunity" | "special";
+export type CardType = "distance" | "attack" | "defense" | "immunity";
 
 export type LocaleCode = "fr" | "en";
 

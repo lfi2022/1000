@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import type { PublicGameState } from "@road-party/shared";
-import { phaseLabel, uiText, weatherLabel } from "../i18n/fr";
+import { phaseLabel, uiText } from "../i18n/fr";
 
 type PhaserGameProps = {
   game?: PublicGameState | undefined;
@@ -124,14 +124,7 @@ class BoardScene extends Phaser.Scene {
       align: "right",
     });
     phase.setOrigin(1, 0);
-    const weather = this.add.text(width - 72, 100, `${uiText.weather} : ${weatherLabel[this.state?.weather ?? "clear"]}`, {
-      fontFamily: "Inter, Arial",
-      fontSize: "16px",
-      color: "#6d563c",
-      align: "right",
-    });
-    weather.setOrigin(1, 0);
-    this.labels.push(title, subtitle, phase, weather);
+    this.labels.push(title, subtitle, phase);
 
     if (height < 620) {
       subtitle.setVisible(false);

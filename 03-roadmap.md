@@ -8,7 +8,7 @@ Fonctions :
 
 - créer une partie ;
 - générer un code de salon ;
-- afficher un QR code ;
+- afficher le code de salon et le lien de connexion ;
 - rejoindre avec un pseudo ;
 - afficher les joueurs connectés sur la TV ;
 - gérer la déconnexion simple.
@@ -65,17 +65,13 @@ Fonctions :
 - sons ;
 - transitions.
 
-## Version 0.5 - Variantes
+## Version 0.5 - Mode classique stable
 
 Fonctions :
 
 - mode classique ;
-- mode chaos ;
-- mode turbo ;
-- mode météo ;
-- mode 6 à 8 joueurs ;
 - nombre de cartes configurable ;
-- cartes spéciales activables/désactivables.
+- deck de base verrouillé.
 
 ## Version 1.0 - Première version publique
 

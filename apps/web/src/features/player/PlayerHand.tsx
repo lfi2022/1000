@@ -2,7 +2,7 @@ import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@r
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
 import { BrandMark } from "../brand/BrandMark";
-import { uiText, weatherLabel } from "../../i18n/fr";
+import { uiText } from "../../i18n/fr";
 
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
@@ -45,9 +45,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
             {isStopped ? uiText.blockedLane : uiText.freeLane}
           </p>
         </div>
-        <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">
-          {weatherLabel[game?.weather ?? "clear"]}
-        </div>
+        <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">{game?.roomCode}</div>
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">

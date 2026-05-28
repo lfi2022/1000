@@ -1,4 +1,4 @@
-import type { GameEvent, GamePhase, VariantMode, WeatherEvent } from "@road-party/shared";
+import type { GameEvent, GamePhase, VariantMode } from "@road-party/shared";
 
 export const locale = "fr" as const;
 
@@ -22,7 +22,6 @@ export const uiText = {
   connected: "connecté",
   offline: "hors ligne",
   status: "Statut",
-  weather: "Météo",
   yourTurn: "À toi de jouer",
   waiting: "En attente",
   draw: "Piocher",
@@ -31,7 +30,7 @@ export const uiText = {
   chooseTarget: "Choisir une cible",
   cancel: "Annuler",
   freeLane: "Voie libre : les distances sont autorisées.",
-  blockedLane: "Embouteillage : joue Déviation avant les distances.",
+  blockedLane: "Calé : joue Ignition avant les distances.",
   players: "Joueurs",
   cards: "Cartes",
   objective: "Objectif",
@@ -41,20 +40,6 @@ export const uiText = {
 
 export const variantLabel: Record<VariantMode, string> = {
   classic: "Classique",
-  chaos: "Chaos",
-  turbo: "Turbo",
-  weather: "Météo",
-  custom: "Personnalisé",
-};
-
-export const weatherLabel: Record<WeatherEvent, string> = {
-  clear: "Dégagé",
-  rain: "Pluie",
-  fog: "Brouillard",
-  snow: "Neige",
-  ice: "Verglas",
-  roadworks: "Travaux",
-  traffic: "Trafic dense",
 };
 
 export const phaseLabel: Record<GamePhase, string> = {
@@ -72,7 +57,7 @@ export function eventLabel(event: GameEvent): string {
   if (event.type === "card-drawn") return "Carte piochée";
   if (event.type === "card-discarded") return `${event.card.name} défaussé`;
   if (event.type === "turn-ended") return "Tour terminé";
-  if (event.type === "weather-changed") return `Météo : ${weatherLabel[event.weather]}`;
+  if (event.type === "weather-changed") return "Condition de route modifiée";
   if (event.type === "game-ended") return "Course terminée";
   return event.reason;
 }

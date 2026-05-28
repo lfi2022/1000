@@ -1,7 +1,7 @@
 import type { PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, ProgressBar } from "@road-party/ui";
 import { BrandMark, brand } from "../brand/BrandMark";
-import { eventLabel, phaseLabel, uiText, variantLabel, weatherLabel } from "../../i18n/fr";
+import { eventLabel, phaseLabel, uiText, variantLabel } from "../../i18n/fr";
 import { PhaserGame } from "../../phaser/PhaserGame";
 
 type HostDashboardProps = {
@@ -111,9 +111,6 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           <p className="text-lg font-bold">
             {game?.players.find((player) => player.id === game.currentPlayerId)?.name ??
               (room.phase === "lobby" ? phaseLabel.lobby : uiText.waiting)}
-          </p>
-          <p className="mt-2 text-sm text-[#6d563c]">
-            {uiText.weather}: {weatherLabel[game?.weather ?? "clear"]}
           </p>
         </div>
         <div className="absolute bottom-5 left-5 right-5 grid max-h-48 gap-2 overflow-auto">

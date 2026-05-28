@@ -1,6 +1,6 @@
 import type { Card, PlayerId, PlayerStatus, PublicPlayer } from "./player.js";
 
-export type VariantMode = "classic" | "chaos" | "turbo" | "weather" | "custom";
+export type VariantMode = "classic";
 
 export type GameVariant = {
   mode: VariantMode;
@@ -9,15 +9,10 @@ export type GameVariant = {
   startingCards: number;
   targetDistance: number;
   allowTeams: boolean;
-  allowSpecialCards: boolean;
-  allowWeatherEvents: boolean;
-  allowRandomEvents: boolean;
-  turnTimerSeconds?: number;
   deckMultipliers: {
     distance: number;
     attack: number;
     defense: number;
-    special: number;
   };
 };
 

@@ -82,7 +82,7 @@ Composants UI réutilisables :
 - modal ;
 - layout ;
 - écran de chargement ;
-- composant QR code.
+- affichage du code de salon et du lien de connexion.
 
 ## Règle d'or
 

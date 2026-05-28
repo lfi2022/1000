@@ -23,8 +23,7 @@ export type CardType =
   | "distance"
   | "attack"
   | "defense"
-  | "immunity"
-  | "special";
+  | "immunity";
 
 export type Card = {
   id: string;
@@ -74,7 +73,7 @@ Le joueur existe ?
 C'est son tour ?
 La carte est dans sa main ?
 La cible est valide ?
-La variante autorise cette carte ?
+La règle autorise cette carte ?
 L'effet est applicable ?
 ```
 

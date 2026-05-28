@@ -21,11 +21,6 @@ const typeStyle: Record<Card["type"], { shell: string; badge: string; label: str
     badge: "bg-[#a96f11] text-white",
     label: "Bouclier",
   },
-  special: {
-    shell: "border-[#a987c8] bg-gradient-to-br from-[#eadcff] to-[#b99bda] text-[#34214e]",
-    badge: "bg-[#7650a5] text-white",
-    label: "Boost/Événement",
-  },
 };
 
 type CardViewProps = {
