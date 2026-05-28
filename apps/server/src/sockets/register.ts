@@ -45,6 +45,18 @@ export function registerSockets(io: TypedServer, store: RoomStore) {
       }
     });
 
+    socket.on("room:add-bot", (payload) => {
+      try {
+        const count = Math.max(1, Math.min(payload.count ?? 1, 8));
+        for (let index = 0; index < count; index += 1) {
+          store.addBot(payload.roomCode);
+        }
+        broadcastRoom(io, store, payload.roomCode);
+      } catch (error) {
+        socket.emit("error:message", { message: errorMessage(error) });
+      }
+    });
+
     socket.on("game:start", (payload) => {
       try {
         const result = store.start(payload.roomCode);
@@ -87,4 +99,3 @@ export function registerSockets(io: TypedServer, store: RoomStore) {
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Erreur serveur inconnue.";
 }
-

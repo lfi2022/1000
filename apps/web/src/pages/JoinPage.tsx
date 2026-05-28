@@ -93,6 +93,38 @@ export function JoinPage() {
     );
   }
 
+  if (room.phase === "lobby") {
+    const missingPlayers = Math.max(0, room.variant.minPlayers - room.players.length);
+    return (
+      <main className="min-h-screen bg-[#10141f] px-4 py-6 text-white">
+        <section className="mx-auto max-w-md">
+          <p className="text-sm text-slate-400">Salon {room.code}</p>
+          <h1 className="mt-1 text-3xl font-black">En attente de joueurs</h1>
+          <div className="mt-4 rounded-md border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-lg font-semibold">
+              {room.players.length}/{room.variant.minPlayers} joueurs minimum
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {missingPlayers > 0
+                ? `Encore ${missingPlayers} joueur${missingPlayers > 1 ? "s" : ""} ou IA pour demarrer.`
+                : "La TV peut demarrer la partie."}
+            </p>
+          </div>
+          <div className="mt-5 space-y-2">
+            {room.players.map((player) => (
+              <div key={player.id} className="flex items-center justify-between rounded-md bg-white/[0.05] px-3 py-3">
+                <span className="font-semibold">{player.name}{player.isBot ? " · IA" : ""}</span>
+                <span className={player.connected ? "text-emerald-300" : "text-rose-300"}>
+                  {player.connected ? "connecte" : "hors ligne"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <PlayerHand
       game={game}

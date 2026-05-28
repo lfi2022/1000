@@ -8,11 +8,26 @@ type HostDashboardProps = {
   game?: PublicGameState | undefined;
   joinUrl: string;
   onStart: () => void;
+  onAddBot: (count?: number) => void;
 };
 
-export function HostDashboard({ room, game, joinUrl, onStart }: HostDashboardProps) {
+export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDashboardProps) {
   const target = game?.variants.targetDistance ?? room.variant.targetDistance;
   const canStart = room.players.length >= room.variant.minPlayers && room.phase === "lobby";
+  const missingPlayers = Math.max(0, room.variant.minPlayers - room.players.length);
+  const boardGame: PublicGameState =
+    game ??
+    {
+      id: room.id,
+      roomCode: room.code,
+      phase: room.phase,
+      players: room.players,
+      deckCount: 0,
+      direction: 1,
+      variants: room.variant,
+      weather: "clear",
+      log: [],
+    };
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-[#10141f] text-white lg:grid-cols-[360px_1fr]">
@@ -24,20 +39,50 @@ export function HostDashboard({ room, game, joinUrl, onStart }: HostDashboardPro
           </div>
           <span className="rounded-md bg-emerald-400 px-3 py-1 text-sm font-bold text-slate-950">{room.variant.mode}</span>
         </div>
+
         <div className="mt-5 rounded-md bg-white p-3">
           <QRCodeSVG value={joinUrl} className="h-full w-full" />
         </div>
         <p className="mt-3 break-all text-sm text-slate-300">{joinUrl}</p>
-        <Button className="mt-5 w-full" disabled={!canStart} onClick={onStart}>
-          Démarrer
-        </Button>
+
+        <div className="mt-5 grid gap-2">
+          <Button className="w-full" disabled={!canStart} onClick={onStart}>
+            Demarrer
+          </Button>
+          <Button className="w-full" variant="secondary" disabled={room.phase !== "lobby"} onClick={() => onAddBot(1)}>
+            Ajouter une IA
+          </Button>
+          <Button
+            className="w-full"
+            variant="ghost"
+            disabled={room.phase !== "lobby" || missingPlayers === 0}
+            onClick={() => onAddBot(missingPlayers)}
+          >
+            Completer avec IA
+          </Button>
+        </div>
+
+        <div className="mt-4 rounded-md border border-white/10 bg-white/[0.04] p-3 text-sm text-slate-300">
+          {room.phase === "lobby"
+            ? `${room.players.length}/${room.variant.minPlayers} joueurs minimum. ${
+                canStart ? "La partie peut demarrer." : "En attente de joueurs."
+              }`
+            : `Partie ${room.phase}`}
+        </div>
+
+        {room.players.length === 0 ? (
+          <div className="mt-7 rounded-md border border-dashed border-white/15 p-4 text-sm text-slate-400">
+            Aucun joueur connecte. Scanne le QR code ou ajoute une IA.
+          </div>
+        ) : null}
+
         <div className="mt-7 space-y-3">
           {room.players.map((player) => (
             <div key={player.id} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between gap-3">
-                <strong>{player.name}</strong>
+                <strong>{player.name}{player.isBot ? " · IA" : ""}</strong>
                 <span className={player.connected ? "text-emerald-300" : "text-rose-300"}>
-                  {player.connected ? "connecté" : "hors ligne"}
+                  {player.connected ? "connecte" : "hors ligne"}
                 </span>
               </div>
               <div className="mt-2">
@@ -51,14 +96,16 @@ export function HostDashboard({ room, game, joinUrl, onStart }: HostDashboardPro
           ))}
         </div>
       </aside>
+
       <section className="relative min-h-[60vh]">
-        <PhaserGame game={game} />
+        <PhaserGame game={boardGame} />
         <div className="absolute right-5 top-5 rounded-md border border-white/10 bg-slate-950/80 p-4 backdrop-blur">
-          <p className="text-sm text-slate-400">Tour</p>
+          <p className="text-sm text-slate-400">Statut</p>
           <p className="text-lg font-bold">
-            {game?.players.find((player) => player.id === game.currentPlayerId)?.name ?? "En attente"}
+            {game?.players.find((player) => player.id === game.currentPlayerId)?.name ??
+              (room.phase === "lobby" ? "Lobby" : "En attente")}
           </p>
-          <p className="mt-2 text-sm text-slate-300">Météo: {game?.weather ?? "clear"}</p>
+          <p className="mt-2 text-sm text-slate-300">Meteo: {game?.weather ?? "clear"}</p>
         </div>
         <div className="absolute bottom-5 left-5 right-5 grid max-h-48 gap-2 overflow-auto">
           {(game?.log ?? []).slice(0, 5).map((event) => (

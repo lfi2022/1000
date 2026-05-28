@@ -35,6 +35,11 @@ export type StartGamePayload = {
   roomCode: RoomCode;
 };
 
+export type AddBotPayload = {
+  roomCode: RoomCode;
+  count?: number;
+};
+
 export type PlayerReadyPayload = {
   roomCode: RoomCode;
   playerId: string;

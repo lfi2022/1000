@@ -33,7 +33,12 @@ export function createInitialGameState(roomCode: string, mode: VariantMode = "cl
   };
 }
 
-export function addPlayer(state: GameState, name: string, token: string = randomUUID()): { state: GameState; player: GamePlayer } {
+export function addPlayer(
+  state: GameState,
+  name: string,
+  token: string = randomUUID(),
+  isBot = false,
+): { state: GameState; player: GamePlayer } {
   if (state.players.length >= state.variants.maxPlayers) {
     throw new Error("Le salon est complet.");
   }
@@ -55,6 +60,7 @@ export function addPlayer(state: GameState, name: string, token: string = random
     ready: false,
     score: 0,
     token,
+    isBot,
   };
   return {
     state: appendEvent({ ...state, players: [...state.players, player] }, { type: "player-joined", playerId: player.id, name, at: Date.now() }),
@@ -287,6 +293,7 @@ function toPublicPlayer(player: GamePlayer): PublicPlayer {
     status: player.status,
     immunities: player.immunities,
     score: player.score,
+    isBot: player.isBot,
   };
 }
 

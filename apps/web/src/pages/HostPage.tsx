@@ -39,6 +39,10 @@ export function HostPage() {
     if (room) socket.emit("game:start", { roomCode: room.code });
   }
 
+  function addBot(count = 1) {
+    if (room) socket.emit("room:add-bot", { roomCode: room.code, count });
+  }
+
   if (!connected && connectionError) return <ConnectionGate message={connectionError} onRetry={() => socket.connect()} />;
   if (!connected) return <LoadingScreen />;
 
@@ -69,5 +73,5 @@ export function HostPage() {
     );
   }
 
-  return <HostDashboard room={room} game={game} joinUrl={joinUrl} onStart={startGame} />;
+  return <HostDashboard room={room} game={game} joinUrl={joinUrl} onStart={startGame} onAddBot={addBot} />;
 }

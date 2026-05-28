@@ -34,6 +34,7 @@ export type GamePlayer = {
   ready: boolean;
   score: number;
   token: string;
+  isBot: boolean;
 };
 
 export type WeatherEvent = "clear" | "rain" | "fog" | "snow" | "ice" | "roadworks" | "traffic";

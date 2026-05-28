@@ -88,3 +88,10 @@
 - Le serveur Fastify peut servir le build web directement.
 - Nouveau script `pnpm dev:single` pour lancer TV, smartphone et Socket.IO sur le port `4000`.
 - Contourne les timeouts de proxy Vite observes sur certains reseaux Windows/mobile.
+
+## v1.2.0-lobby-ai
+
+- Le plateau TV affiche les joueurs des le lobby, avant le demarrage.
+- Le smartphone affiche un statut lobby avec joueurs connectes et minimum requis.
+- Boutons TV pour ajouter une IA ou completer automatiquement les places manquantes.
+- Les IA peuvent jouer des tours simples cote serveur.

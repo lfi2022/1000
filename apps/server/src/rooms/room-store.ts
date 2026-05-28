@@ -42,6 +42,15 @@ export class RoomStore {
     return { room: toRoomPublicState(result.state), playerId: result.player.id, playerToken: result.player.token };
   }
 
+  addBot(roomCode: string): RoomPublicState {
+    const state = this.requireRoom(roomCode);
+    const botNumber = state.players.filter((player) => player.isBot).length + 1;
+    const result = addPlayer(state, `IA ${botNumber}`, `bot-${roomCode}-${botNumber}-${Date.now()}`, true);
+    const readyState = setReady(result.state, result.player.id, true);
+    this.rooms.set(roomCode, readyState);
+    return toRoomPublicState(readyState);
+  }
+
   setPlayerReady(roomCode: string, playerId: string, ready: boolean): RoomPublicState {
     const state = setReady(this.requireRoom(roomCode), playerId, ready);
     this.rooms.set(roomCode, state);
@@ -57,13 +66,13 @@ export class RoomStore {
   start(roomCode: string): RoomMutationResult {
     const result = startGame(this.requireRoom(roomCode));
     this.rooms.set(roomCode, result.state);
-    return result;
+    return this.runBotTurns(roomCode, result.events);
   }
 
   apply(roomCode: string, action: PlayerAction): RoomMutationResult {
     const result = applyAction(this.requireRoom(roomCode), action);
     this.rooms.set(roomCode, result.state);
-    return result;
+    return this.runBotTurns(roomCode, result.events);
   }
 
   room(roomCode: string): RoomPublicState {
@@ -91,5 +100,42 @@ export class RoomStore {
     if (!state) throw new Error("Salon introuvable.");
     return state;
   }
-}
 
+  private runBotTurns(roomCode: string, initialEvents: GameEvent[]): RoomMutationResult {
+    let state = this.requireRoom(roomCode);
+    const events = [...initialEvents];
+
+    for (let guard = 0; guard < 24; guard += 1) {
+      if (state.phase !== "playing" || !state.currentPlayerId) break;
+      const bot = state.players.find((player) => player.id === state.currentPlayerId && player.isBot);
+      if (!bot) break;
+
+      const draw = applyAction(state, { type: "DRAW_CARD", playerId: bot.id });
+      state = draw.state;
+      events.push(...draw.events);
+
+      const refreshedBot = state.players.find((player) => player.id === bot.id);
+      const target = state.players.find((player) => player.id !== bot.id);
+      const playable = refreshedBot?.hand[0];
+      if (refreshedBot && playable) {
+        const play = applyAction(state, {
+          type: playable.type === "attack" ? "PLAY_CARD" : "PLAY_CARD",
+          playerId: refreshedBot.id,
+          cardId: playable.id,
+          targetPlayerId: playable.type === "attack" ? target?.id : undefined,
+        });
+        state = play.state;
+        events.push(...play.events);
+      }
+
+      if (state.phase !== "playing") break;
+      const end = applyAction(state, { type: "END_TURN", playerId: bot.id });
+      state = end.state;
+      events.push(...end.events);
+      this.rooms.set(roomCode, state);
+    }
+
+    this.rooms.set(roomCode, state);
+    return { state, events };
+  }
+}

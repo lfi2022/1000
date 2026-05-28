@@ -12,6 +12,7 @@ export type PublicPlayer = {
   status: PlayerStatus[];
   immunities: string[];
   score: number;
+  isBot: boolean;
 };
 
 export type PrivatePlayerState = {
