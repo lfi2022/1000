@@ -1,6 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Card, GameState } from "@road-party/shared";
 import { addPlayer, applyAction, createInitialGameState, startGame } from "./engine.js";
+
+const distanceCard: Card = {
+  id: "distance-test",
+  code: "distance-25",
+  name: "25 km",
+  type: "distance",
+  value: 25,
+  description: "test",
+};
+
+const greenLightCard: Card = {
+  id: "green-test",
+  code: "defense-go",
+  name: "Feu vert",
+  type: "defense",
+  effect: "stopped",
+  description: "test",
+};
+
+const fillerCard: Card = {
+  id: "filler-test",
+  code: "distance-50",
+  name: "50 km",
+  type: "distance",
+  value: 50,
+  description: "test",
+};
 
 test("server-side rules deal private hands and reject out-of-turn actions", () => {
   let state = createInitialGameState("ABCD", "classic");
@@ -15,3 +43,43 @@ test("server-side rules deal private hands and reject out-of-turn actions", () =
   assert.equal(result.events[0]?.type, "action-rejected");
 });
 
+test("players start stopped and cannot play distance before green light", () => {
+  const state = preparedState([distanceCard], [fillerCard]);
+  const alice = state.players[0];
+  assert.ok(alice);
+  assert.deepEqual(alice.status, ["stopped"]);
+
+  const result = applyAction({ ...state, hasDrawnThisTurn: true }, { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id });
+  assert.equal(result.events[0]?.type, "action-rejected");
+  assert.match(result.events[0]?.type === "action-rejected" ? result.events[0].reason : "", /feu vert/i);
+});
+
+test("drawing then playing keeps the hand at the configured hand size", () => {
+  const hand = [greenLightCard, fillerCard, { ...fillerCard, id: "filler-2" }, { ...fillerCard, id: "filler-3" }, { ...fillerCard, id: "filler-4" }, { ...fillerCard, id: "filler-5" }];
+  const state = preparedState(hand, [{ ...fillerCard, id: "drawn" }]);
+  const alice = state.players[0];
+  assert.ok(alice);
+
+  const drawn = applyAction(state, { type: "DRAW_CARD", playerId: alice.id });
+  assert.equal(drawn.state.players[0]?.hand.length, 7);
+
+  const played = applyAction(drawn.state, { type: "PLAY_CARD", playerId: alice.id, cardId: greenLightCard.id });
+  assert.equal(played.state.players[0]?.status.includes("stopped"), false);
+  assert.equal(played.state.players[0]?.hand.length, 6);
+});
+
+function preparedState(hand: Card[], deck: Card[]): GameState {
+  let state = createInitialGameState("RULE", "classic");
+  state = addPlayer(state, "Alice").state;
+  state = addPlayer(state, "Bob").state;
+  const started = startGame(state, 42).state;
+  const alice = started.players[0];
+  assert.ok(alice);
+  return {
+    ...started,
+    deck,
+    currentPlayerId: alice.id,
+    hasDrawnThisTurn: false,
+    players: started.players.map((player) => (player.id === alice.id ? { ...player, hand, status: ["stopped"] } : player)),
+  };
+}

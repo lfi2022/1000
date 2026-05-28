@@ -15,13 +15,18 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
   const [targetPlayerId, setTargetPlayerId] = useState<string>("");
   const isTurn = privateState?.canAct ?? false;
   const opponents = game?.players.filter((player) => player.id !== privateState?.playerId) ?? [];
+  const currentPlayer = game?.players.find((player) => player.id === privateState?.playerId);
+  const isStopped = currentPlayer?.status.includes("stopped") ?? false;
 
   return (
     <section className="min-h-screen bg-[#10141f] px-4 py-5 text-white">
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-slate-400">Salon {game?.roomCode}</p>
-          <h1 className="text-2xl font-black">{isTurn ? "À toi de jouer" : "En attente"}</h1>
+          <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
+          <p className="mt-1 text-sm text-slate-300">
+            {isStopped ? "Feu rouge: pose un Feu vert avant les kilometres." : "Feu vert: les distances sont autorisees."}
+          </p>
         </div>
         <div className="rounded-md bg-white/10 px-3 py-2 text-sm">{game?.weather ?? "clear"}</div>
       </header>
@@ -48,7 +53,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
           <div key={card.id} className="space-y-2">
             <CardView card={card} disabled={!isTurn} onClick={() => onPlay(card.id, targetPlayerId || undefined)} />
             <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
-              Défausser
+              Defausser
             </Button>
           </div>
         ))}

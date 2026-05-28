@@ -116,7 +116,7 @@ export class RoomStore {
 
       const refreshedBot = state.players.find((player) => player.id === bot.id);
       const target = state.players.find((player) => player.id !== bot.id);
-      const playable = refreshedBot?.hand[0];
+      const playable = refreshedBot ? chooseBotCard(refreshedBot, state) : undefined;
       if (refreshedBot && playable) {
         const play = applyAction(state, {
           type: playable.type === "attack" ? "PLAY_CARD" : "PLAY_CARD",
@@ -138,4 +138,15 @@ export class RoomStore {
     this.rooms.set(roomCode, state);
     return { state, events };
   }
+}
+
+function chooseBotCard(bot: GameState["players"][number], state: GameState) {
+  if (bot.status.includes("stopped")) {
+    return bot.hand.find((card) => card.type === "defense" && card.effect === "stopped") ?? bot.hand.find((card) => card.type !== "distance");
+  }
+  return (
+    bot.hand.find((card) => card.type === "distance") ??
+    bot.hand.find((card) => card.type === "attack" && state.players.some((player) => player.id !== bot.id)) ??
+    bot.hand[0]
+  );
 }

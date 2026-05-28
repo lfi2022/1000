@@ -95,3 +95,11 @@
 - Le smartphone affiche un statut lobby avec joueurs connectes et minimum requis.
 - Boutons TV pour ajouter une IA ou completer automatiquement les places manquantes.
 - Les IA peuvent jouer des tours simples cote serveur.
+
+## v1.2.1-classic-rules
+
+- Tous les joueurs commencent avec un feu rouge (`stopped`).
+- Impossible de poser une carte distance avant un Feu vert.
+- Une pioche maximum par tour et obligation de piocher avant de jouer si la pioche existe.
+- La main est completee automatiquement jusqu'au nombre de cartes de depart apres une carte jouee ou defaussee.
+- Tests moteur ajoutes pour les regles de feu vert et de taille de main.

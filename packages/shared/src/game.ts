@@ -52,6 +52,7 @@ export type GameState = {
   winnerId?: PlayerId | undefined;
   weather: WeatherEvent;
   turnStartedAt?: number | undefined;
+  hasDrawnThisTurn: boolean;
   log: GameEvent[];
 };
 
