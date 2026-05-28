@@ -24,8 +24,6 @@ export const uiText = {
   status: "Statut",
   yourTurn: "À toi de jouer",
   waiting: "En attente",
-  draw: "Piocher",
-  endTurn: "Fin du tour",
   discard: "Défausser",
   chooseTarget: "Choisir une cible",
   cancel: "Annuler",

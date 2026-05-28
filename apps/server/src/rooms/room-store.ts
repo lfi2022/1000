@@ -109,29 +109,17 @@ export class RoomStore {
       if (state.phase !== "playing" || !state.currentPlayerId) break;
       const bot = state.players.find((player) => player.id === state.currentPlayerId && player.isBot);
       if (!bot) break;
+      if (bot.hand.length === 0) break;
 
-      const draw = applyAction(state, { type: "DRAW_CARD", playerId: bot.id });
-      state = draw.state;
-      events.push(...draw.events);
-
-      const refreshedBot = state.players.find((player) => player.id === bot.id);
-      const target = state.players.find((player) => player.id !== bot.id);
-      const playable = refreshedBot ? chooseBotCard(refreshedBot, state) : undefined;
-      if (refreshedBot && playable) {
-        const play = applyAction(state, {
-          type: playable.type === "attack" ? "PLAY_CARD" : "PLAY_CARD",
-          playerId: refreshedBot.id,
-          cardId: playable.id,
-          targetPlayerId: playable.type === "attack" ? target?.id : undefined,
-        });
-        state = play.state;
-        events.push(...play.events);
-      }
-
-      if (state.phase !== "playing") break;
-      const end = applyAction(state, { type: "END_TURN", playerId: bot.id });
-      state = end.state;
-      events.push(...end.events);
+      const playable = chooseBotCard(bot, state);
+      const target = playable?.type === "attack" ? chooseBotTarget(bot, state, playable.effect) : undefined;
+      const action: PlayerAction =
+        playable && (playable.type !== "attack" || target)
+          ? { type: "PLAY_CARD", playerId: bot.id, cardId: playable.id, targetPlayerId: target?.id }
+          : { type: "DISCARD_CARD", playerId: bot.id, cardId: bot.hand[0]?.id ?? "" };
+      const result = applyAction(state, action);
+      state = result.state;
+      events.push(...result.events);
       this.rooms.set(roomCode, state);
     }
 
@@ -145,8 +133,24 @@ function chooseBotCard(bot: GameState["players"][number], state: GameState) {
     return bot.hand.find((card) => card.type === "defense" && card.effect === "stopped") ?? bot.hand.find((card) => card.type !== "distance");
   }
   return (
-    bot.hand.find((card) => card.type === "distance") ??
-    bot.hand.find((card) => card.type === "attack" && state.players.some((player) => player.id !== bot.id)) ??
+    bot.hand.find((card) => card.type === "defense" && bot.status.includes(card.effect as never)) ??
+    bot.hand.find((card) => card.type === "distance" && canBotPlayDistance(bot, card.value ?? 0)) ??
+    bot.hand.find((card) => card.type === "attack" && chooseBotTarget(bot, state, card.effect)) ??
+    bot.hand.find((card) => card.type === "immunity") ??
     bot.hand[0]
   );
+}
+
+function chooseBotTarget(bot: GameState["players"][number], state: GameState, effect: string | undefined) {
+  if (!effect) return undefined;
+  return state.players.find(
+    (player) => player.id !== bot.id && !player.immunities.includes(effect) && !player.status.includes(effect as never),
+  );
+}
+
+function canBotPlayDistance(bot: GameState["players"][number], value: number) {
+  if (bot.status.includes("stopped") && !bot.immunities.includes("stopped")) return false;
+  if (bot.status.some((status) => status !== "speed-limited")) return false;
+  if (bot.status.includes("speed-limited") && value > 50) return false;
+  return true;
 }

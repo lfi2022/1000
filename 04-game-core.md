@@ -59,10 +59,13 @@ export type GameState = {
 ```ts
 export type PlayerAction =
   | { type: "PLAY_CARD"; playerId: string; cardId: string; targetPlayerId?: string }
-  | { type: "DRAW_CARD"; playerId: string }
-  | { type: "DISCARD_CARD"; playerId: string; cardId: string }
-  | { type: "END_TURN"; playerId: string };
+  | { type: "DISCARD_CARD"; playerId: string; cardId: string };
 ```
+
+La pioche et le changement de tour ne sont pas des intentions client.
+Le serveur pioche automatiquement une carte au debut du tour du joueur, puis
+le joueur doit soit jouer une carte, soit en defausser une. Ces deux actions
+terminent le tour et declenchent le joueur suivant.
 
 ## Principe de validation
 

@@ -27,7 +27,6 @@ export function createInitialGameState(roomCode: string, mode: VariantMode = "cl
     phase: "lobby",
     variants: resolveVariant(mode),
     weather: "clear",
-    hasDrawnThisTurn: false,
     log: [{ type: "room-created", roomCode, at: Date.now() }],
   };
 }
@@ -99,20 +98,22 @@ export function startGame(state: GameState, seed = Date.now()): { state: GameSta
     return { ...player, hand, ready: true, status: ["stopped" as PlayerStatus] };
   });
   const started: GameEvent = { type: "game-started", at: Date.now() };
+  const firstPlayer = players[0];
+  if (!firstPlayer) return reject(state, undefined, "Aucun joueur disponible.");
+  const drawn = drawForTurn({ ...state, players, deck }, firstPlayer.id);
   return {
-    state: appendEvent(
+    state: appendEvents(
       {
         ...state,
-        players,
-        deck,
+        players: drawn.state.players,
+        deck: drawn.state.deck,
         phase: "playing",
-        currentPlayerId: players[0]?.id,
+        currentPlayerId: firstPlayer.id,
         turnStartedAt: Date.now(),
-        hasDrawnThisTurn: false,
       },
-      started,
+      [started, ...drawn.events],
     ),
-    events: [started],
+    events: [started, ...drawn.events],
   };
 }
 
@@ -122,38 +123,29 @@ export function applyAction(state: GameState, action: PlayerAction): { state: Ga
   if (!player) return reject(state, action.playerId, "Joueur inconnu.");
   if (state.currentPlayerId !== action.playerId) return reject(state, action.playerId, "Ce n'est pas ton tour.");
 
-  if (action.type === "DRAW_CARD") return drawCard(state, player);
   if (action.type === "DISCARD_CARD") return discardCard(state, player, action.cardId);
-  if (action.type === "END_TURN") return endTurn(state, player.id);
   return playCard(state, player, action.cardId, action.targetPlayerId);
 }
 
-function drawCard(state: GameState, player: GamePlayer): { state: GameState; events: GameEvent[] } {
-  if (state.hasDrawnThisTurn) return reject(state, player.id, "Tu as deja pioche ce tour.");
-  if (player.hand.length >= state.variants.startingCards + 1) {
-    return reject(state, player.id, "Ta main est deja pleine pour ce tour.");
-  }
+function drawForTurn(state: GameState, playerId: string): { state: GameState; events: GameEvent[] } {
+  const player = state.players.find((candidate) => candidate.id === playerId);
+  if (!player || player.hand.length >= state.variants.startingCards + 1) return { state, events: [] };
   const card = state.deck[0];
-  if (!card) return reject(state, player.id, "La pioche est vide.");
+  if (!card) return { state, events: [] };
   const event: GameEvent = { type: "card-drawn", playerId: player.id, at: Date.now() };
   return {
-    state: appendEvent(
-      {
-        ...state,
-        deck: state.deck.slice(1),
-        hasDrawnThisTurn: true,
-        players: state.players.map((candidate) =>
-          candidate.id === player.id ? { ...candidate, hand: [...candidate.hand, card] } : candidate,
-        ),
-      },
-      event,
-    ),
+    state: {
+      ...state,
+      deck: state.deck.slice(1),
+      players: state.players.map((candidate) =>
+        candidate.id === player.id ? { ...candidate, hand: [...candidate.hand, card] } : candidate,
+      ),
+    },
     events: [event],
   };
 }
 
 function discardCard(state: GameState, player: GamePlayer, cardId: string): { state: GameState; events: GameEvent[] } {
-  if (!state.hasDrawnThisTurn && state.deck.length > 0) return reject(state, player.id, "Tu dois piocher avant de jouer.");
   const card = player.hand.find((candidate) => candidate.id === cardId);
   if (!card) return reject(state, player.id, "Carte introuvable dans ta main.");
   const event: GameEvent = { type: "card-discarded", playerId: player.id, card, at: Date.now() };
@@ -165,12 +157,12 @@ function discardCard(state: GameState, player: GamePlayer, cardId: string): { st
       candidate.id === player.id ? { ...candidate, hand: withoutCard } : candidate,
     ),
   };
-  const refilled = refillHand(updated, player.id);
-  return { state: appendEvents(refilled.state, [event, ...refilled.events]), events: [event, ...refilled.events] };
+  const advanced = advanceTurn(updated, player.id);
+  const events = [event, ...advanced.events];
+  return { state: appendEvents(advanced.state, events), events };
 }
 
 function playCard(state: GameState, player: GamePlayer, cardId: string, targetPlayerId?: string): { state: GameState; events: GameEvent[] } {
-  if (!state.hasDrawnThisTurn && state.deck.length > 0) return reject(state, player.id, "Tu dois piocher avant de jouer.");
   const card = player.hand.find((candidate) => candidate.id === cardId);
   if (!card) return reject(state, player.id, "Carte introuvable dans ta main.");
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
@@ -198,7 +190,9 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   }
   if (card.type === "defense") {
     players = players.map((candidate) =>
-      candidate.id === player.id ? { ...candidate, status: candidate.status.filter((status) => status !== card.effect) } : candidate,
+      candidate.id === player.id && card.effect
+        ? { ...candidate, status: resolveDefenseStatus(candidate, card.effect as PlayerStatus) }
+        : candidate,
     );
   }
   if (card.type === "immunity" && card.effect) {
@@ -225,9 +219,9 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
     const events = [played, { type: "game-ended", winnerId: winner.id, at: Date.now() } satisfies GameEvent];
     return { state: appendEvents(updated, events), events };
   }
-  const refilled = refillHand(updated, player.id);
-  const events = [played, ...refilled.events];
-  return { state: appendEvents(refilled.state, events), events };
+  const advanced = advanceTurn(updated, player.id);
+  const events = [played, ...advanced.events];
+  return { state: appendEvents(advanced.state, events), events };
 }
 
 function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: string | undefined, effect: string | undefined): GamePlayer[] {
@@ -236,6 +230,13 @@ function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: st
     if (candidate.id !== targetPlayerId || candidate.id === playerId || candidate.immunities.includes(effect)) return candidate;
     return { ...candidate, status: [...new Set([...candidate.status, effect as PlayerStatus])] };
   });
+}
+
+function resolveDefenseStatus(player: GamePlayer, effect: PlayerStatus): PlayerStatus[] {
+  const repaired = player.status.filter((status) => status !== effect);
+  const mustRestart = effect === "accident" || effect === "flat-tire" || effect === "out-of-fuel";
+  if (!mustRestart || player.immunities.includes("stopped")) return repaired;
+  return [...new Set([...repaired, "stopped" as PlayerStatus])];
 }
 
 function validateAttackTarget(
@@ -263,34 +264,19 @@ function canPlayDistance(player: GamePlayer, card: Card, weather: WeatherEvent):
   return true;
 }
 
-function endTurn(state: GameState, playerId: string): { state: GameState; events: GameEvent[] } {
+function advanceTurn(state: GameState, playerId: string): { state: GameState; events: GameEvent[] } {
   const currentIndex = state.players.findIndex((player) => player.id === playerId);
   const nextIndex = (currentIndex + state.direction + state.players.length) % state.players.length;
   const nextPlayer = state.players[nextIndex];
   if (!nextPlayer) return reject(state, playerId, "Impossible de trouver le joueur suivant.");
-  const events: GameEvent[] = [{ type: "turn-ended", playerId, nextPlayerId: nextPlayer.id, at: Date.now() }];
-  return {
-    state: appendEvents({ ...state, currentPlayerId: nextPlayer.id, turnStartedAt: Date.now(), hasDrawnThisTurn: false }, events),
-    events,
+  const ended: GameEvent = { type: "turn-ended", playerId, nextPlayerId: nextPlayer.id, at: Date.now() };
+  const nextTurn = {
+    ...state,
+    currentPlayerId: nextPlayer.id,
+    turnStartedAt: Date.now(),
   };
-}
-
-function refillHand(state: GameState, playerId: string): { state: GameState; events: GameEvent[] } {
-  let deck = state.deck;
-  const events: GameEvent[] = [];
-  const players = state.players.map((player) => {
-    if (player.id !== playerId) return player;
-    const hand = [...player.hand];
-    while (hand.length < state.variants.startingCards && deck.length > 0) {
-      const card = deck[0];
-      if (!card) break;
-      hand.push(card);
-      deck = deck.slice(1);
-      events.push({ type: "card-drawn", playerId, at: Date.now() });
-    }
-    return { ...player, hand };
-  });
-  return { state: { ...state, deck, players }, events };
+  const drawn = drawForTurn(nextTurn, nextPlayer.id);
+  return { state: drawn.state, events: [ended, ...drawn.events] };
 }
 
 function reject(state: GameState, playerId: string | undefined, reason: string): { state: GameState; events: GameEvent[] } {
@@ -303,7 +289,7 @@ function appendEvent(state: GameState, event: GameEvent): GameState {
 }
 
 function appendEvents(state: GameState, events: GameEvent[]): GameState {
-  return { ...state, log: [...events.reverse(), ...state.log].slice(0, 30) };
+  return { ...state, log: [...[...events].reverse(), ...state.log].slice(0, 30) };
 }
 
 function toPublicPlayer(player: GamePlayer): PublicPlayer {

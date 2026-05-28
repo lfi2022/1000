@@ -55,16 +55,27 @@ const speedAttackCard: Card = {
   asset: "/assets/cards/embouteillage.png",
 };
 
+const garageCard: Card = {
+  id: "repair-garage-test",
+  code: "repair-garage",
+  name: "Garage",
+  type: "defense",
+  effect: "accident",
+  description: "test",
+  asset: "/assets/cards/garage.png",
+};
+
 test("server-side rules deal private hands and reject out-of-turn actions", () => {
   let state = createInitialGameState("ABCD", "classic");
   state = addPlayer(state, "Alice").state;
   state = addPlayer(state, "Bob").state;
   const started = startGame(state, 42);
   assert.equal(started.state.phase, "playing");
-  assert.equal(started.state.players[0]?.hand.length, 6);
+  assert.equal(started.state.players[0]?.hand.length, 7);
+  assert.equal(started.events.filter((event) => event.type === "card-drawn").length, 1);
   const bob = started.state.players[1];
   assert.ok(bob);
-  const result = applyAction(started.state, { type: "DRAW_CARD", playerId: bob.id });
+  const result = applyAction(started.state, { type: "DISCARD_CARD", playerId: bob.id, cardId: bob.hand[0]?.id ?? "" });
   assert.equal(result.events[0]?.type, "action-rejected");
 });
 
@@ -74,23 +85,34 @@ test("players start stopped and cannot play distance before Ignition", () => {
   assert.ok(alice);
   assert.deepEqual(alice.status, ["stopped"]);
 
-  const result = applyAction({ ...state, hasDrawnThisTurn: true }, { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id });
+  const result = applyAction(state, { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id });
   assert.equal(result.events[0]?.type, "action-rejected");
   assert.match(result.events[0]?.type === "action-rejected" ? result.events[0].reason : "", /ignition/i);
 });
 
-test("drawing then playing keeps the hand at the configured hand size", () => {
-  const hand = [greenLightCard, fillerCard, { ...fillerCard, id: "filler-2" }, { ...fillerCard, id: "filler-3" }, { ...fillerCard, id: "filler-4" }, { ...fillerCard, id: "filler-5" }];
+test("turn starts with automatic draw and play passes to next player", () => {
+  const hand = [
+    greenLightCard,
+    fillerCard,
+    { ...fillerCard, id: "filler-2" },
+    { ...fillerCard, id: "filler-3" },
+    { ...fillerCard, id: "filler-4" },
+    { ...fillerCard, id: "filler-5" },
+    { ...fillerCard, id: "filler-6" },
+  ];
   const state = preparedState(hand, [{ ...fillerCard, id: "drawn" }]);
   const alice = state.players[0];
+  const bob = state.players[1];
   assert.ok(alice);
-
-  const drawn = applyAction(state, { type: "DRAW_CARD", playerId: alice.id });
-  assert.equal(drawn.state.players[0]?.hand.length, 7);
-
-  const played = applyAction(drawn.state, { type: "PLAY_CARD", playerId: alice.id, cardId: greenLightCard.id });
+  assert.ok(bob);
+  assert.equal(alice.hand.length, 7);
+  const played = applyAction(state, { type: "PLAY_CARD", playerId: alice.id, cardId: greenLightCard.id });
   assert.equal(played.state.players[0]?.status.includes("stopped"), false);
   assert.equal(played.state.players[0]?.hand.length, 6);
+  assert.equal(played.state.currentPlayerId, bob.id);
+  assert.equal(played.state.players[1]?.hand.length, 7);
+  assert.equal(played.events.some((event) => event.type === "turn-ended"), true);
+  assert.equal(played.events.some((event) => event.type === "card-drawn" && event.playerId === bob.id), true);
 });
 
 test("classic deck matches the DeadLine base card composition", () => {
@@ -101,6 +123,27 @@ test("classic deck matches the DeadLine base card composition", () => {
   assert.equal(deck.filter((card) => card.code === "distance-full-speed").length, 12);
   assert.equal(deck.filter((card) => card.type === "immunity").length, 4);
   assert.ok(deck.every((card) => card.asset.startsWith("/assets/cards/")));
+});
+
+test("repairing a blocking hazard requires Ignition before distance", () => {
+  const base = preparedState([garageCard, distanceCard], []);
+  const state = {
+    ...base,
+    players: base.players.map((player, index) => (index === 0 ? { ...player, status: ["accident" as const] } : player)),
+  };
+  const alice = state.players[0];
+  assert.ok(alice);
+
+  const repaired = applyAction(state, { type: "PLAY_CARD", playerId: alice.id, cardId: garageCard.id });
+  assert.equal(repaired.events[0]?.type, "card-played");
+  assert.deepEqual(repaired.state.players[0]?.status, ["stopped"]);
+
+  const distance = applyAction(
+    { ...repaired.state, currentPlayerId: alice.id },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id },
+  );
+  assert.equal(distance.events[0]?.type, "action-rejected");
+  assert.match(distance.events[0]?.type === "action-rejected" ? distance.events[0].reason : "", /ignition/i);
 });
 
 test("a target can suffer different attacks but not the same attack twice", () => {
@@ -115,7 +158,6 @@ test("a target can suffer different attacks but not the same attack twice", () =
 
   const base = {
     ...state,
-    hasDrawnThisTurn: true,
     players: state.players.map((player) => (player.id === bob.id ? { ...player, status: [] } : player)),
   };
   const first = applyAction(base, { type: "PLAY_CARD", playerId: alice.id, cardId: stopAttackCard.id, targetPlayerId: bob.id });
@@ -123,7 +165,7 @@ test("a target can suffer different attacks but not the same attack twice", () =
   assert.deepEqual(first.state.players.find((player) => player.id === bob.id)?.status, ["stopped"]);
 
   const second = applyAction(
-    { ...first.state, hasDrawnThisTurn: true },
+    { ...first.state, currentPlayerId: alice.id },
     { type: "PLAY_CARD", playerId: alice.id, cardId: speedAttackCard.id, targetPlayerId: bob.id },
   );
   assert.equal(second.events[0]?.type, "card-played");
@@ -132,7 +174,7 @@ test("a target can suffer different attacks but not the same attack twice", () =
   const duplicate = applyAction(
     {
       ...second.state,
-      hasDrawnThisTurn: true,
+      currentPlayerId: alice.id,
       players: second.state.players.map((player) =>
         player.id === alice.id ? { ...player, hand: [{ ...stopAttackCard, id: "hazard-stalled-duplicate" }] } : player,
       ),
@@ -154,7 +196,6 @@ function preparedState(hand: Card[], deck: Card[]): GameState {
     ...started,
     deck,
     currentPlayerId: alice.id,
-    hasDrawnThisTurn: false,
     players: started.players.map((player) => (player.id === alice.id ? { ...player, hand, status: ["stopped"] } : player)),
   };
 }

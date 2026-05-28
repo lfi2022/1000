@@ -47,7 +47,6 @@ export type GameState = {
   winnerId?: PlayerId | undefined;
   weather: WeatherEvent;
   turnStartedAt?: number | undefined;
-  hasDrawnThisTurn: boolean;
   log: GameEvent[];
 };
 
@@ -68,9 +67,7 @@ export type PublicGameState = {
 
 export type PlayerAction =
   | { type: "PLAY_CARD"; playerId: string; cardId: string; targetPlayerId?: string | undefined }
-  | { type: "DRAW_CARD"; playerId: string }
-  | { type: "DISCARD_CARD"; playerId: string; cardId: string }
-  | { type: "END_TURN"; playerId: string };
+  | { type: "DISCARD_CARD"; playerId: string; cardId: string };
 
 export type GameEvent =
   | { type: "room-created"; roomCode: string; at: number }

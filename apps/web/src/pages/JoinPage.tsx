@@ -54,11 +54,6 @@ export function JoinPage() {
     );
   }
 
-  function action(type: "DRAW_CARD" | "END_TURN") {
-    if (!playerId || !room) return;
-    socket.emit("game:action", { roomCode: room.code, action: { type, playerId } });
-  }
-
   function cardAction(type: "PLAY_CARD" | "DISCARD_CARD", cardId: string, targetPlayerId?: string) {
     if (!playerId || !room) return;
     const action = type === "PLAY_CARD" ? { type, playerId, cardId, targetPlayerId } : { type, playerId, cardId };
@@ -139,8 +134,6 @@ export function JoinPage() {
     <PlayerHand
       game={game}
       privateState={privateState}
-      onDraw={() => action("DRAW_CARD")}
-      onEndTurn={() => action("END_TURN")}
       onDiscard={(cardId) => cardAction("DISCARD_CARD", cardId)}
       onPlay={(cardId, targetPlayerId) => cardAction("PLAY_CARD", cardId, targetPlayerId)}
     />

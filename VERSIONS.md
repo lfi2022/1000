@@ -166,3 +166,12 @@
 - Les cartes PNG presentes dans `apps/web/public/assets/cards/` deviennent le visuel principal des cartes.
 - Boutons, loader, progress bar, lobby, host et smartphone passent sur une palette nuit urbaine.
 - Plateau Phaser recolore en circuit sombre neon avec pions lumineux.
+
+## v1.5.3-turn-flow
+
+- Pioche automatique au debut du tour cote serveur.
+- Suppression des intentions client Piocher et Fin du tour.
+- Jouer ou defausser termine le tour et declenche le joueur suivant.
+- Une reparation de panne, crevaison ou accident impose de rejouer Ignition avant les kilometres.
+- IA ajustee pour jouer ou defausser pendant son tour.
+- Documentation moteur alignee avec le flux classique.

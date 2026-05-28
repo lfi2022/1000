@@ -7,13 +7,11 @@ import { uiText } from "../../i18n/fr";
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
   privateState?: PrivatePlayerState | undefined;
-  onDraw: () => void;
-  onEndTurn: () => void;
   onDiscard: (cardId: string) => void;
   onPlay: (cardId: string, targetPlayerId?: string) => void;
 };
 
-export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, onPlay }: PlayerHandProps) {
+export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHandProps) {
   const [pendingAttack, setPendingAttack] = useState<Card>();
   const isTurn = privateState?.canAct ?? false;
   const opponents = game?.players.filter((player) => player.id !== privateState?.playerId) ?? [];
@@ -48,9 +46,8 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
         <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">{game?.roomCode}</div>
       </header>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
-        <Button disabled={!isTurn} onClick={onDraw}>{uiText.draw}</Button>
-        <Button disabled={!isTurn} variant="secondary" onClick={onEndTurn}>{uiText.endTurn}</Button>
+      <div className="mt-4 rounded-md border border-[#2b7cff]/60 bg-[#101a31] p-3 text-sm text-[#cfe8ff] sm:max-w-md">
+        La pioche est automatique au début de ton tour. Joue une carte ou défausse pour passer au joueur suivant.
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
