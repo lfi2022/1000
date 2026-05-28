@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { PrivatePlayerState, PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, LoadingScreen } from "@road-party/ui";
+import { BrandMark, brand } from "../features/brand/BrandMark";
 import { ConnectionGate } from "../features/game/ConnectionGate";
 import { PlayerHand } from "../features/player/PlayerHand";
 import { useSocket } from "../socket/useSocket";
 
-const tokenKey = "road-party-player-token";
+const tokenKey = "deadline-player-token";
 
 export function JoinPage() {
   const { roomCode: routeRoomCode } = useParams();
@@ -59,10 +60,7 @@ export function JoinPage() {
 
   function cardAction(type: "PLAY_CARD" | "DISCARD_CARD", cardId: string, targetPlayerId?: string) {
     if (!playerId || !room) return;
-    const action =
-      type === "PLAY_CARD"
-        ? { type, playerId, cardId, targetPlayerId }
-        : { type, playerId, cardId };
+    const action = type === "PLAY_CARD" ? { type, playerId, cardId, targetPlayerId } : { type, playerId, cardId };
     socket.emit("game:action", { roomCode: room.code, action });
   }
 
@@ -73,7 +71,9 @@ export function JoinPage() {
     return (
       <main className="grid min-h-screen place-items-center bg-[#f8f3e8] px-5 text-[#3b2a1b]">
         <section className="w-full max-w-sm">
+          <BrandMark className="mb-5" />
           <h1 className="text-3xl font-black">Rejoindre</h1>
+          <p className="mt-2 font-bold text-[#d56b1f]">{brand.slogan}</p>
           <input
             value={roomCode}
             onChange={(event) => setRoomCode(event.target.value)}
@@ -87,7 +87,9 @@ export function JoinPage() {
             className="mt-3 w-full rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-4 py-3 text-[#3b2a1b]"
           />
           {error ? <p className="mt-3 text-[#b94135]">{error}</p> : null}
-          <Button className="mt-5 w-full" disabled={!normalizedCode || !name.trim()} onClick={join}>Entrer</Button>
+          <Button className="mt-5 w-full" disabled={!normalizedCode || !name.trim()} onClick={join}>
+            Entrer
+          </Button>
         </section>
       </main>
     );
@@ -98,6 +100,7 @@ export function JoinPage() {
     return (
       <main className="min-h-screen bg-[#f8f3e8] px-4 py-6 text-[#3b2a1b]">
         <section className="mx-auto max-w-md">
+          <BrandMark compact className="mb-4" />
           <p className="text-sm text-[#6d563c]">Salon {room.code}</p>
           <h1 className="mt-1 text-3xl font-black">En attente de joueurs</h1>
           <div className="mt-4 rounded-md border border-[#e4cfa5] bg-[#fff8ea] p-4 shadow-sm">
@@ -112,8 +115,14 @@ export function JoinPage() {
           </div>
           <div className="mt-5 space-y-2">
             {room.players.map((player) => (
-              <div key={player.id} className="flex items-center justify-between rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-3 py-3">
-                <span className="font-semibold">{player.name}{player.isBot ? " · IA" : ""}</span>
+              <div
+                key={player.id}
+                className="flex items-center justify-between rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-3 py-3"
+              >
+                <span className="font-semibold">
+                  {player.name}
+                  {player.isBot ? " - IA" : ""}
+                </span>
                 <span className={player.connected ? "text-[#2f8f5b]" : "text-[#b94135]"}>
                   {player.connected ? "connecte" : "hors ligne"}
                 </span>

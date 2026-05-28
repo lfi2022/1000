@@ -127,3 +127,11 @@
 - Cartes et boutons eclaircis avec contrastes conserves.
 - Plateau TV Phaser passe sur un fond clair.
 - Ecrans lobby, join, admin et connexion harmonises.
+
+## v1.4.0-deadline-branding
+
+- Le jeu devient DeadLine.
+- Slogan integre: "Only one reaches the finish line."
+- Logo ajoute dans `apps/web/public/assets/brand/deadline-logo.png`.
+- Dossiers assets prepares pour les futurs logos et pictogrammes de cartes.
+- Branding applique aux ecrans home, host, join, lobby, smartphone, admin, connexion et plateau TV.

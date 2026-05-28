@@ -19,7 +19,7 @@ await app.register(cors, {
   credentials: true,
 });
 
-app.get("/health", async () => ({ ok: true, service: "road-party-server" }));
+app.get("/health", async () => ({ ok: true, service: "deadline-server" }));
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const webDistPath =

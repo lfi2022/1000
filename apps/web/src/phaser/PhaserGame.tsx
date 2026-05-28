@@ -78,13 +78,19 @@ class BoardScene extends Phaser.Scene {
       this.graphics?.lineBetween(x, top + 16, x, top + roadHeight - 16);
     }
 
-    const title = this.add.text(80, 44, "Road Party Game", {
+    const title = this.add.text(80, 38, "DeadLine", {
       fontFamily: "Inter, Arial",
       fontSize: "42px",
       color: "#3b2a1b",
       fontStyle: "bold",
     });
-    this.labels.push(title);
+    const subtitle = this.add.text(82, 88, "Only one reaches the finish line.", {
+      fontFamily: "Inter, Arial",
+      fontSize: "20px",
+      color: "#d56b1f",
+      fontStyle: "bold",
+    });
+    this.labels.push(title, subtitle);
 
     const players = this.state?.players ?? [];
     const target = this.state?.variants.targetDistance ?? 1000;
@@ -92,10 +98,12 @@ class BoardScene extends Phaser.Scene {
       const laneY = top + 52 + index * Math.max(46, roadHeight / Math.max(players.length, 1));
       const progress = Math.min(1, player.distance / target);
       const x = 95 + progress * Math.max(160, width - 210);
-      const color = [0x2f8f5b, 0xd99b2b, 0x287ea2, 0xd95d4f, 0x7650a5, 0xe97964, 0x5aa8c9, 0xe5b444][index % 8] ?? 0x2f8f5b;
+      const color = [0x2f8f5b, 0xd99b2b, 0x287ea2, 0xd95d4f, 0x7650a5, 0xe97964, 0x5aa8c9, 0xe5b444][
+        index % 8
+      ] ?? 0x2f8f5b;
       this.graphics?.fillStyle(color, 1);
       this.graphics?.fillRoundedRect(x, laneY, 54, 28, 6);
-      const label = this.add.text(90, laneY - 2, `${player.name} · ${player.distance} km`, {
+      const label = this.add.text(90, laneY - 2, `${player.name} - ${player.distance} km`, {
         fontFamily: "Inter, Arial",
         fontSize: "18px",
         color: "#3b2a1b",

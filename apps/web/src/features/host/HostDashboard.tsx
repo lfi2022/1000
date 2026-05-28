@@ -1,6 +1,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import type { PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, ProgressBar } from "@road-party/ui";
+import { BrandMark, brand } from "../brand/BrandMark";
 import { PhaserGame } from "../../phaser/PhaserGame";
 
 type HostDashboardProps = {
@@ -33,6 +34,7 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
     <div className="grid min-h-screen grid-cols-1 bg-[#f8f3e8] text-[#3b2a1b] xl:grid-cols-[380px_1fr]">
       <aside className="border-b border-[#e4cfa5] bg-[#fff8ea] p-4 shadow-sm sm:p-5 xl:border-b-0 xl:border-r">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          <BrandMark compact className="basis-full" />
           <div>
             <p className="text-sm uppercase tracking-normal text-[#6d563c]">Salon</p>
             <h1 className="text-5xl font-black tracking-normal">{room.code}</h1>
@@ -44,6 +46,7 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           <QRCodeSVG value={joinUrl} className="h-full w-full" />
         </div>
         <p className="mt-3 break-all text-sm text-[#6d563c]">{joinUrl}</p>
+        <p className="mt-2 text-sm font-bold text-[#d56b1f]">{brand.slogan}</p>
 
         <div className="mt-5 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
           <Button className="w-full" disabled={!canStart} onClick={onStart}>

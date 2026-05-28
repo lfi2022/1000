@@ -1,6 +1,7 @@
 import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@road-party/shared";
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
+import { BrandMark } from "../brand/BrandMark";
 
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
@@ -35,6 +36,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
   return (
     <section className="min-h-screen bg-[#f8f3e8] px-3 py-4 text-[#3b2a1b] sm:px-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
+        <BrandMark compact className="basis-full" />
         <div>
           <p className="text-sm text-[#6d563c]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
