@@ -30,9 +30,9 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
     };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#10141f] text-white lg:grid-cols-[360px_1fr]">
-      <aside className="border-r border-white/10 bg-[#151b29] p-5">
-        <div className="flex items-center justify-between">
+    <div className="grid min-h-screen grid-cols-1 bg-[#10141f] text-white xl:grid-cols-[380px_1fr]">
+      <aside className="border-b border-white/10 bg-[#151b29] p-4 sm:p-5 xl:border-b-0 xl:border-r">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm uppercase tracking-normal text-slate-400">Salon</p>
             <h1 className="text-5xl font-black tracking-normal">{room.code}</h1>
@@ -40,12 +40,12 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           <span className="rounded-md bg-emerald-400 px-3 py-1 text-sm font-bold text-slate-950">{room.variant.mode}</span>
         </div>
 
-        <div className="mt-5 rounded-md bg-white p-3">
+        <div className="mx-auto mt-5 max-w-64 rounded-md bg-white p-3 xl:max-w-none">
           <QRCodeSVG value={joinUrl} className="h-full w-full" />
         </div>
         <p className="mt-3 break-all text-sm text-slate-300">{joinUrl}</p>
 
-        <div className="mt-5 grid gap-2">
+        <div className="mt-5 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
           <Button className="w-full" disabled={!canStart} onClick={onStart}>
             Demarrer
           </Button>
@@ -76,11 +76,11 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           </div>
         ) : null}
 
-        <div className="mt-7 space-y-3">
+        <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           {room.players.map((player) => (
             <div key={player.id} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between gap-3">
-                <strong>{player.name}{player.isBot ? " · IA" : ""}</strong>
+                <strong>{player.name}{player.isBot ? " - IA" : ""}</strong>
                 <span className={player.connected ? "text-emerald-300" : "text-rose-300"}>
                   {player.connected ? "connecte" : "hors ligne"}
                 </span>
@@ -97,7 +97,7 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
         </div>
       </aside>
 
-      <section className="relative min-h-[60vh]">
+      <section className="relative min-h-[62vh] xl:min-h-screen">
         <PhaserGame game={boardGame} />
         <div className="absolute right-5 top-5 rounded-md border border-white/10 bg-slate-950/80 p-4 backdrop-blur">
           <p className="text-sm text-slate-400">Statut</p>

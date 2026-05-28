@@ -205,7 +205,11 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   if (card.type === "immunity" && card.effect) {
     players = players.map((candidate) =>
       candidate.id === player.id
-        ? { ...candidate, immunities: [...new Set([...candidate.immunities, card.effect as string])] }
+        ? {
+            ...candidate,
+            immunities: [...new Set([...candidate.immunities, card.effect as string])],
+            status: candidate.status.filter((status) => status !== card.effect),
+          }
         : candidate,
     );
   }
@@ -264,7 +268,7 @@ function applySpecial(players: GamePlayer[], playerId: string, card: Card, disca
 }
 
 function canPlayDistance(player: GamePlayer, card: Card, weather: WeatherEvent): boolean {
-  if (player.status.includes("stopped")) return false;
+  if (player.status.includes("stopped") && !player.immunities.includes("stopped")) return false;
   if (player.status.some((status) => status !== "speed-limited")) return false;
   if (player.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
   if (weather === "fog" && (card.value ?? 0) > 75) return false;

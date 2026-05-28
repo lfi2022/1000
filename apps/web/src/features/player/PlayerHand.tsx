@@ -19,8 +19,8 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
   const isStopped = currentPlayer?.status.includes("stopped") ?? false;
 
   return (
-    <section className="min-h-screen bg-[#10141f] px-4 py-5 text-white">
-      <header className="flex items-start justify-between gap-3">
+    <section className="min-h-screen bg-[#10141f] px-3 py-4 text-white sm:px-5">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-slate-400">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
@@ -30,7 +30,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
         </div>
         <div className="rounded-md bg-white/10 px-3 py-2 text-sm">{game?.weather ?? "clear"}</div>
       </header>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
         <Button disabled={!isTurn} onClick={onDraw}>Piocher</Button>
         <Button disabled={!isTurn} variant="secondary" onClick={onEndTurn}>Fin du tour</Button>
       </div>
@@ -48,7 +48,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
           <option key={player.id} value={player.id}>{player.name}</option>
         ))}
       </select>
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {privateState?.hand.map((card) => (
           <div key={card.id} className="space-y-2">
             <CardView card={card} disabled={!isTurn} onClick={() => onPlay(card.id, targetPlayerId || undefined)} />

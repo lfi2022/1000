@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Card, GameState } from "@road-party/shared";
 import { addPlayer, applyAction, createInitialGameState, startGame } from "./engine.js";
+import { createDeck } from "./cards/deck.js";
+import { resolveVariant } from "./variants/index.js";
 
 const distanceCard: Card = {
   id: "distance-test",
@@ -66,6 +68,19 @@ test("drawing then playing keeps the hand at the configured hand size", () => {
   const played = applyAction(drawn.state, { type: "PLAY_CARD", playerId: alice.id, cardId: greenLightCard.id });
   assert.equal(played.state.players[0]?.status.includes("stopped"), false);
   assert.equal(played.state.players[0]?.hand.length, 6);
+});
+
+test("classic deck matches the original-style 106 card composition without specials", () => {
+  const deck = createDeck(resolveVariant("classic"));
+  assert.equal(deck.length, 106);
+  assert.equal(deck.filter((card) => card.type === "special").length, 0);
+  assert.equal(deck.filter((card) => card.code === "defense-go").length, 14);
+  assert.equal(deck.filter((card) => card.code === "distance-100").length, 12);
+});
+
+test("special modes add special cards to the classic base", () => {
+  const deck = createDeck(resolveVariant("chaos"));
+  assert.ok(deck.some((card) => card.type === "special"));
 });
 
 function preparedState(hand: Card[], deck: Card[]): GameState {

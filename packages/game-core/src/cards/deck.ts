@@ -3,42 +3,43 @@ import type { Card, CardType, GameVariant } from "@road-party/shared";
 type CardTemplate = Omit<Card, "id"> & { count: number };
 
 const distanceCards: CardTemplate[] = [
-  { code: "distance-25", name: "25 km", type: "distance", value: 25, count: 10, description: "Avance de 25 km." },
-  { code: "distance-50", name: "50 km", type: "distance", value: 50, count: 10, description: "Avance de 50 km." },
-  { code: "distance-75", name: "75 km", type: "distance", value: 75, count: 8, description: "Avance de 75 km." },
-  { code: "distance-100", name: "100 km", type: "distance", value: 100, count: 8, description: "Avance de 100 km." },
-  { code: "distance-200", name: "200 km", type: "distance", value: 200, count: 4, description: "Avance de 200 km." },
+  { code: "distance-25", name: "Borne 25", type: "distance", value: 25, count: 10, description: "Avance de 25 km." },
+  { code: "distance-50", name: "Borne 50", type: "distance", value: 50, count: 10, description: "Avance de 50 km." },
+  { code: "distance-75", name: "Borne 75", type: "distance", value: 75, count: 10, description: "Avance de 75 km." },
+  { code: "distance-100", name: "Borne 100", type: "distance", value: 100, count: 12, description: "Avance de 100 km." },
+  { code: "distance-200", name: "Borne 200", type: "distance", value: 200, count: 4, description: "Avance de 200 km." },
 ];
 
 const attackCards: CardTemplate[] = [
-  { code: "attack-stop", name: "Feu rouge", type: "attack", effect: "stopped", count: 5, description: "Bloque la cible." },
-  { code: "attack-speed", name: "Limitation", type: "attack", effect: "speed-limited", count: 4, description: "Limite les grandes distances." },
-  { code: "attack-tire", name: "Crevaison", type: "attack", effect: "flat-tire", count: 3, description: "Force une réparation pneu." },
-  { code: "attack-fuel", name: "Panne sèche", type: "attack", effect: "out-of-fuel", count: 3, description: "Force un plein." },
-  { code: "attack-crash", name: "Accident", type: "attack", effect: "accident", count: 3, description: "Force une réparation." },
+  { code: "attack-stop", name: "Feu rouge", type: "attack", effect: "stopped", count: 5, description: "Stoppe la cible." },
+  { code: "attack-speed", name: "Limitation de vitesse", type: "attack", effect: "speed-limited", count: 4, description: "Limite la cible a 50 km." },
+  { code: "attack-tire", name: "Crevaison", type: "attack", effect: "flat-tire", count: 3, description: "La cible doit reparer son pneu." },
+  { code: "attack-fuel", name: "Panne d'essence", type: "attack", effect: "out-of-fuel", count: 3, description: "La cible doit trouver de l'essence." },
+  { code: "attack-crash", name: "Accident", type: "attack", effect: "accident", count: 3, description: "La cible doit reparer." },
 ];
 
 const defenseCards: CardTemplate[] = [
-  { code: "defense-go", name: "Feu vert", type: "defense", effect: "stopped", count: 8, description: "Retire un feu rouge." },
-  { code: "defense-speed", name: "Fin de limitation", type: "defense", effect: "speed-limited", count: 4, description: "Retire la limitation." },
-  { code: "defense-tire", name: "Roue de secours", type: "defense", effect: "flat-tire", count: 4, description: "Répare une crevaison." },
-  { code: "defense-fuel", name: "Essence", type: "defense", effect: "out-of-fuel", count: 4, description: "Répare une panne sèche." },
-  { code: "defense-repair", name: "Réparation", type: "defense", effect: "accident", count: 4, description: "Répare un accident." },
+  { code: "defense-go", name: "Feu vert", type: "defense", effect: "stopped", count: 14, description: "Permet de repartir." },
+  { code: "defense-speed", name: "Fin de limitation", type: "defense", effect: "speed-limited", count: 6, description: "Annule une limitation." },
+  { code: "defense-tire", name: "Roue de secours", type: "defense", effect: "flat-tire", count: 6, description: "Repare une crevaison." },
+  { code: "defense-fuel", name: "Essence", type: "defense", effect: "out-of-fuel", count: 6, description: "Annule une panne d'essence." },
+  { code: "defense-repair", name: "Reparations", type: "defense", effect: "accident", count: 6, description: "Repare un accident." },
 ];
 
 const immunityCards: CardTemplate[] = [
-  { code: "immunity-priority", name: "Prioritaire", type: "immunity", effect: "stopped", count: 1, description: "Ignore les feux rouges." },
+  { code: "immunity-priority", name: "Vehicule prioritaire", type: "immunity", effect: "stopped", count: 1, description: "Ignore les feux rouges." },
   { code: "immunity-speed", name: "As du volant", type: "immunity", effect: "speed-limited", count: 1, description: "Ignore les limitations." },
-  { code: "immunity-tire", name: "Pneus increvables", type: "immunity", effect: "flat-tire", count: 1, description: "Ignore les crevaisons." },
-  { code: "immunity-fuel", name: "Citerne", type: "immunity", effect: "out-of-fuel", count: 1, description: "Ignore les pannes sèches." },
+  { code: "immunity-tire", name: "Increvable", type: "immunity", effect: "flat-tire", count: 1, description: "Ignore les crevaisons." },
+  { code: "immunity-fuel", name: "Citerne d'essence", type: "immunity", effect: "out-of-fuel", count: 1, description: "Ignore les pannes d'essence." },
 ];
 
 const specialCards: CardTemplate[] = [
-  { code: "special-mirror", name: "Rétroviseur", type: "special", effect: "mirror", count: 2, description: "Renvoie la prochaine attaque." },
-  { code: "special-tow", name: "Dépanneuse express", type: "special", effect: "clear-status", count: 3, description: "Supprime toutes tes pannes." },
-  { code: "special-nitro", name: "Nitro", type: "special", effect: "nitro", count: 3, description: "Avance immédiatement de 150 km." },
-  { code: "special-toll", name: "Péage", type: "special", effect: "toll", count: 2, description: "Tous les autres défaussent une carte." },
-  { code: "special-gps", name: "GPS", type: "special", effect: "gps", count: 2, description: "Reprend la dernière carte de la défausse." },
+  { code: "special-mirror", name: "Retroviseur", type: "special", effect: "mirror", count: 2, description: "Renvoie la prochaine attaque." },
+  { code: "special-tow", name: "Depanneuse express", type: "special", effect: "clear-status", count: 3, description: "Supprime tes pannes actives." },
+  { code: "special-nitro", name: "Nitro", type: "special", effect: "nitro", count: 3, description: "Avance immediatement de 150 km." },
+  { code: "special-toll", name: "Peage", type: "special", effect: "toll", count: 2, description: "Les autres defaussent une carte." },
+  { code: "special-gps", name: "GPS", type: "special", effect: "gps", count: 2, description: "Reprend la derniere defausse." },
+  { code: "special-roadworks", name: "Travaux", type: "special", effect: "roadworks", count: 2, description: "Perturbe la route en mode special." },
 ];
 
 function multiplierFor(type: CardType, variant: GameVariant): number {
@@ -81,4 +82,3 @@ export function shuffleDeck<T>(items: T[], seed = Date.now()): T[] {
   }
   return shuffled;
 }
-

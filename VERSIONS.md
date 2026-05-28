@@ -103,3 +103,11 @@
 - Une pioche maximum par tour et obligation de piocher avant de jouer si la pioche existe.
 - La main est completee automatiquement jusqu'au nombre de cartes de depart apres une carte jouee ou defaussee.
 - Tests moteur ajoutes pour les regles de feu vert et de taille de main.
+
+## v1.3.0-classic-deck-responsive-ui
+
+- Deck classique rapproche du jeu de course original: 106 cartes, sans cartes speciales.
+- Cartes classiques: bornes, attaques, parades et bottes avec les comptes usuels.
+- Les modes chaos, turbo, meteo et custom ajoutent les cartes speciales.
+- Cartes UI redesign: couleur par famille, valeur lisible et format responsive.
+- Ecrans TV/mobile plus adaptatifs sur petits et grands ecrans.
