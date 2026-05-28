@@ -5,6 +5,7 @@ import { BrandMark, brand } from "../features/brand/BrandMark";
 import { ConnectionGate } from "../features/game/ConnectionGate";
 import { variants } from "../features/game/variants";
 import { HostDashboard } from "../features/host/HostDashboard";
+import { uiText, variantLabel } from "../i18n/fr";
 import { useSocket } from "../socket/useSocket";
 
 export function HostPage() {
@@ -52,7 +53,7 @@ export function HostPage() {
       <main className="grid min-h-screen place-items-center bg-[#f8f3e8] px-5 text-[#3b2a1b]">
         <section className="w-full max-w-xl">
           <BrandMark className="mb-5" />
-          <h1 className="text-4xl font-black">Creer une partie</h1>
+          <h1 className="text-4xl font-black">{uiText.createGame}</h1>
           <p className="mt-2 font-bold text-[#d56b1f]">{brand.slogan}</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {variants.map((variant) => (
@@ -64,7 +65,7 @@ export function HostPage() {
                   variantMode === variant.mode ? "border-[#2f8f5b] bg-[#e7f4d7]" : "border-[#e4cfa5] bg-[#fff8ea]"
                 }`}
               >
-                <strong>{variant.mode}</strong>
+                <strong>{variantLabel[variant.mode]}</strong>
                 <p className="mt-1 text-sm text-[#6d563c]">
                   {variant.minPlayers}-{variant.maxPlayers} joueurs
                 </p>
@@ -73,7 +74,7 @@ export function HostPage() {
           </div>
           {error ? <p className="mt-4 text-[#b94135]">{error}</p> : null}
           <Button className="mt-6 w-full" onClick={createRoom}>
-            Creer le salon
+            {uiText.createRoom}
           </Button>
         </section>
       </main>

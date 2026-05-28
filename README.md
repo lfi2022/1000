@@ -1,6 +1,6 @@
 # DeadLine
 
-**Only one reaches the finish line.**
+**Un seul franchira la ligne d'arrivée.**
 
 Jeu de cartes temps reel avec ecran TV partage et smartphones comme mains privees. Le serveur est l'autorite: les clients envoient des intentions, le backend valide les regles via `packages/game-core`, applique l'etat officiel et diffuse les etats publics/prives.
 
@@ -22,7 +22,7 @@ pnpm dev
 Ouvrir:
 
 - TV: `http://localhost:5173/host`
-- Smartphone: scanner le QR code ou ouvrir `http://localhost:5173/join/CODE`
+- Smartphone: ouvrir `http://localhost:5173/join/CODE`
 - API sante: `http://localhost:4000/health`
 
 Mode recommande si un telephone reste bloque en chargement:
@@ -84,4 +84,4 @@ road-party-game/
 
 ## Versions
 
-Le depot contient des tags progressifs, de `v0.1-init` jusqu'a `v1.4.0-deadline-branding`.
+Le depot contient des tags progressifs, de `v0.1-init` jusqu'a la derniere version taguee.

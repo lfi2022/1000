@@ -6,6 +6,37 @@ function cardAsset(slug: string): string {
   return `/assets/cards/${slug}.png`;
 }
 
+const englishTextByCode: Record<string, { name: string; description: string }> = {
+  "distance-sprint": { name: "Sprint", description: "Move forward 25 km." },
+  "distance-cruise": { name: "Cruise", description: "Move forward 50 km." },
+  "distance-overtake": { name: "Overtake", description: "Move forward 75 km." },
+  "distance-full-speed": { name: "Full Speed", description: "Move forward 100 km." },
+  "distance-nitro-boost": { name: "Nitro Boost", description: "Move forward 200 km." },
+  "hazard-traffic-jam": { name: "Traffic Jam", description: "Blocks the target in traffic." },
+  "hazard-road-control": { name: "Road Control", description: "Limits the target to 50 km cards." },
+  "hazard-short-circuit": { name: "Short Circuit", description: "Forces the target to fix their ride." },
+  "hazard-empty-tank": { name: "Empty Tank", description: "Forces the target to refill." },
+  "hazard-crash": { name: "Crash", description: "Sends the target to the garage." },
+  "repair-deviation": { name: "Detour", description: "Leaves a Traffic Jam and resumes the race." },
+  "repair-documents-ok": { name: "Documents OK", description: "Cancels Road Control." },
+  "repair-quick-fix": { name: "Quick Fix", description: "Repairs a Short Circuit." },
+  "repair-refill": { name: "Refill", description: "Cancels Empty Tank." },
+  "repair-garage": { name: "Garage", description: "Gets back on track after a Crash." },
+  "shield-emergency-lane": { name: "Emergency Lane", description: "Ignores Traffic Jams." },
+  "shield-vip-pass": { name: "VIP Pass", description: "Ignores Road Controls." },
+  "shield-pneus-runflat": { name: "RunFlat Tires", description: "Ignores Short Circuits." },
+  "shield-reserve-nitro": { name: "Nitro Reserve", description: "Ignores Empty Tanks." },
+  "shield-reflex-mode": { name: "Reflex Mode", description: "Ignores Crashs." },
+  "boost-shortcut": { name: "Shortcut", description: "Takes the last discarded card." },
+  "boost-double-shift": { name: "Double Shift", description: "Clears your active problems except slowdowns." },
+  "boost-drafting": { name: "Drafting", description: "Other players discard one card." },
+  "boost-turbo-start": { name: "Turbo Start", description: "Immediately moves forward 150 km." },
+  "event-black-ice": { name: "Black Ice", description: "Disrupts the road in special mode." },
+  "event-roadworks": { name: "Roadworks", description: "Disrupts the road in special mode." },
+  "event-rush-hour": { name: "Rush Hour", description: "Makes other drivers lose tempo." },
+  "event-final-stretch": { name: "Final Stretch", description: "A final push toward the finish line." },
+};
+
 const distanceCards: CardTemplate[] = [
   {
     code: "distance-sprint",
@@ -18,7 +49,7 @@ const distanceCards: CardTemplate[] = [
   },
   {
     code: "distance-cruise",
-    name: "Cruise",
+    name: "Croisière",
     type: "distance",
     value: 50,
     count: 10,
@@ -27,7 +58,7 @@ const distanceCards: CardTemplate[] = [
   },
   {
     code: "distance-overtake",
-    name: "Overtake",
+    name: "Dépassement",
     type: "distance",
     value: 75,
     count: 10,
@@ -36,7 +67,7 @@ const distanceCards: CardTemplate[] = [
   },
   {
     code: "distance-full-speed",
-    name: "Full Speed",
+    name: "Plein Gaz",
     type: "distance",
     value: 100,
     count: 12,
@@ -45,7 +76,7 @@ const distanceCards: CardTemplate[] = [
   },
   {
     code: "distance-nitro-boost",
-    name: "Nitro Boost",
+    name: "Boost Nitro",
     type: "distance",
     value: 200,
     count: 4,
@@ -57,7 +88,7 @@ const distanceCards: CardTemplate[] = [
 const attackCards: CardTemplate[] = [
   {
     code: "hazard-traffic-jam",
-    name: "Traffic Jam",
+    name: "Embouteillage",
     type: "attack",
     effect: "stopped",
     count: 5,
@@ -66,7 +97,7 @@ const attackCards: CardTemplate[] = [
   },
   {
     code: "hazard-road-control",
-    name: "Controle routier",
+    name: "Contrôle routier",
     type: "attack",
     effect: "speed-limited",
     count: 4,
@@ -84,7 +115,7 @@ const attackCards: CardTemplate[] = [
   },
   {
     code: "hazard-empty-tank",
-    name: "Reservoir vide",
+    name: "Réservoir vide",
     type: "attack",
     effect: "out-of-fuel",
     count: 3,
@@ -105,11 +136,11 @@ const attackCards: CardTemplate[] = [
 const defenseCards: CardTemplate[] = [
   {
     code: "repair-deviation",
-    name: "Deviation",
+    name: "Déviation",
     type: "defense",
     effect: "stopped",
     count: 14,
-    description: "Quitte un Traffic Jam et reprend la course.",
+    description: "Quitte un Embouteillage et reprend la course.",
     asset: cardAsset("deviation"),
   },
   {
@@ -118,7 +149,7 @@ const defenseCards: CardTemplate[] = [
     type: "defense",
     effect: "speed-limited",
     count: 6,
-    description: "Annule un Controle routier.",
+    description: "Annule un Contrôle routier.",
     asset: cardAsset("documents-ok"),
   },
   {
@@ -132,11 +163,11 @@ const defenseCards: CardTemplate[] = [
   },
   {
     code: "repair-refill",
-    name: "Refill",
+    name: "Plein express",
     type: "defense",
     effect: "out-of-fuel",
     count: 6,
-    description: "Annule un Reservoir vide.",
+    description: "Annule un Réservoir vide.",
     asset: cardAsset("refill"),
   },
   {
@@ -153,11 +184,11 @@ const defenseCards: CardTemplate[] = [
 const immunityCards: CardTemplate[] = [
   {
     code: "shield-emergency-lane",
-    name: "Emergency Lane",
+    name: "Voie d'urgence",
     type: "immunity",
     effect: "stopped",
     count: 1,
-    description: "Ignore les Traffic Jams.",
+    description: "Ignore les Embouteillages.",
     asset: cardAsset("emergency-lane"),
   },
   {
@@ -166,7 +197,7 @@ const immunityCards: CardTemplate[] = [
     type: "immunity",
     effect: "speed-limited",
     count: 1,
-    description: "Ignore les Controles routiers.",
+    description: "Ignore les Contrôles routiers.",
     asset: cardAsset("vip-pass"),
   },
   {
@@ -180,16 +211,16 @@ const immunityCards: CardTemplate[] = [
   },
   {
     code: "shield-reserve-nitro",
-    name: "Reserve Nitro",
+    name: "Réserve Nitro",
     type: "immunity",
     effect: "out-of-fuel",
     count: 1,
-    description: "Ignore les Reservoirs vides.",
+    description: "Ignore les Réservoirs vides.",
     asset: cardAsset("reserve-nitro"),
   },
   {
     code: "shield-reflex-mode",
-    name: "Reflex Mode",
+    name: "Mode réflexe",
     type: "immunity",
     effect: "accident",
     count: 1,
@@ -201,7 +232,7 @@ const immunityCards: CardTemplate[] = [
 const specialCards: CardTemplate[] = [
   {
     code: "boost-shortcut",
-    name: "Shortcut",
+    name: "Raccourci",
     type: "special",
     effect: "gps",
     count: 2,
@@ -210,7 +241,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "boost-double-shift",
-    name: "Double Shift",
+    name: "Double relais",
     type: "special",
     effect: "clear-status",
     count: 3,
@@ -219,7 +250,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "boost-drafting",
-    name: "Drafting",
+    name: "Aspiration",
     type: "special",
     effect: "toll",
     count: 2,
@@ -228,7 +259,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "boost-turbo-start",
-    name: "Turbo Start",
+    name: "Départ turbo",
     type: "special",
     effect: "nitro",
     count: 3,
@@ -237,7 +268,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "event-black-ice",
-    name: "Black Ice",
+    name: "Verglas surprise",
     type: "special",
     effect: "roadworks",
     count: 2,
@@ -246,7 +277,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "event-roadworks",
-    name: "Roadworks",
+    name: "Travaux",
     type: "special",
     effect: "roadworks",
     count: 2,
@@ -255,7 +286,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "event-rush-hour",
-    name: "Rush Hour",
+    name: "Heure de pointe",
     type: "special",
     effect: "toll",
     count: 2,
@@ -264,7 +295,7 @@ const specialCards: CardTemplate[] = [
   },
   {
     code: "event-final-stretch",
-    name: "Final Stretch",
+    name: "Dernière ligne droite",
     type: "special",
     effect: "nitro",
     count: 1,
@@ -297,6 +328,10 @@ export function createDeck(variant: GameVariant): Card[] {
       effect: template.effect,
       description: template.description,
       asset: template.asset,
+      i18n: {
+        fr: { name: template.name, description: template.description },
+        ...(englishTextByCode[template.code] ? { en: englishTextByCode[template.code] } : {}),
+      },
     }));
   });
 }

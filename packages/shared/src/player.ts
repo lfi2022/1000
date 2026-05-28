@@ -24,6 +24,13 @@ export type PrivatePlayerState = {
 
 export type CardType = "distance" | "attack" | "defense" | "immunity" | "special";
 
+export type LocaleCode = "fr" | "en";
+
+export type LocalizedCardText = {
+  name: string;
+  description: string;
+};
+
 export type Card = {
   id: string;
   code: string;
@@ -33,4 +40,5 @@ export type Card = {
   effect?: string | undefined;
   description: string;
   asset: string;
+  i18n?: Partial<Record<LocaleCode, LocalizedCardText>> | undefined;
 };

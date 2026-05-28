@@ -143,3 +143,11 @@
 - Fallback visuel ajoute quand un PNG de carte n'existe pas encore.
 - Gros QR code retire de l'interface TV au profit du code salon et de l'URL.
 - Documentation cartes ajoutee dans `docs/cards.md`.
+
+## v1.5.0-french-i18n-board
+
+- Interface traduite en francais sur les ecrans principaux.
+- Base i18n ajoutee pour preparer les futures langues.
+- Cartes affichees en francais avec textes localises `fr` et prevision `en`.
+- Plateau TV Phaser remanie en piste perspective avec ligne d'arrivee et pions volumetriques.
+- Journal, meteo, variantes et statuts TV affiches en francais.

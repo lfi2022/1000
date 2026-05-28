@@ -2,6 +2,7 @@ import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@r
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
 import { BrandMark } from "../brand/BrandMark";
+import { uiText, weatherLabel } from "../../i18n/fr";
 
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
@@ -39,19 +40,19 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
         <BrandMark compact className="basis-full" />
         <div>
           <p className="text-sm text-[#6d563c]">Salon {game?.roomCode}</p>
-          <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
+          <h1 className="text-2xl font-black">{isTurn ? uiText.yourTurn : uiText.waiting}</h1>
           <p className="mt-1 text-sm text-[#6d563c]">
-            {isStopped
-              ? "Traffic Jam: joue Deviation avant les distances."
-              : "Voie libre: les distances sont autorisees."}
+            {isStopped ? uiText.blockedLane : uiText.freeLane}
           </p>
         </div>
-        <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">{game?.weather ?? "clear"}</div>
+        <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">
+          {weatherLabel[game?.weather ?? "clear"]}
+        </div>
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
-        <Button disabled={!isTurn} onClick={onDraw}>Piocher</Button>
-        <Button disabled={!isTurn} variant="secondary" onClick={onEndTurn}>Fin du tour</Button>
+        <Button disabled={!isTurn} onClick={onDraw}>{uiText.draw}</Button>
+        <Button disabled={!isTurn} variant="secondary" onClick={onEndTurn}>{uiText.endTurn}</Button>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
@@ -59,7 +60,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
           <div key={card.id} className="space-y-2">
             <CardView card={card} disabled={!isTurn} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
             <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
-              Defausser
+              {uiText.discard}
             </Button>
           </div>
         ))}
@@ -68,7 +69,7 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
       {pendingAttack ? (
         <div className="fixed inset-0 z-20 grid place-items-end bg-black/60 p-3 sm:place-items-center">
           <section className="w-full max-w-md rounded-md border border-[#e4cfa5] bg-[#fff8ea] p-4 text-[#3b2a1b] shadow-2xl">
-            <p className="text-sm font-semibold uppercase tracking-normal text-[#b94135]">Choisir une cible</p>
+            <p className="text-sm font-semibold uppercase tracking-normal text-[#b94135]">{uiText.chooseTarget}</p>
             <h2 className="mt-1 text-2xl font-black">{pendingAttack.name}</h2>
             <div className="mt-4 grid gap-2">
               {opponents.map((player) => {
@@ -82,14 +83,14 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
                     onClick={() => chooseTarget(player.id)}
                   >
                     {player.name}
-                    {alreadyHit ? " - deja touche" : ""}
-                    {protectedTarget ? " - protege" : ""}
+                    {alreadyHit ? " - déjà touché" : ""}
+                    {protectedTarget ? " - protégé" : ""}
                   </Button>
                 );
               })}
             </div>
             <Button className="mt-4 w-full" variant="ghost" onClick={() => setPendingAttack(undefined)}>
-              Annuler
+              {uiText.cancel}
             </Button>
           </section>
         </div>

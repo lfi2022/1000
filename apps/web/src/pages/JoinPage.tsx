@@ -5,6 +5,7 @@ import { Button, LoadingScreen } from "@road-party/ui";
 import { BrandMark, brand } from "../features/brand/BrandMark";
 import { ConnectionGate } from "../features/game/ConnectionGate";
 import { PlayerHand } from "../features/player/PlayerHand";
+import { uiText } from "../i18n/fr";
 import { useSocket } from "../socket/useSocket";
 
 const tokenKey = "deadline-player-token";
@@ -72,7 +73,7 @@ export function JoinPage() {
       <main className="grid min-h-screen place-items-center bg-[#f8f3e8] px-5 text-[#3b2a1b]">
         <section className="w-full max-w-sm">
           <BrandMark className="mb-5" />
-          <h1 className="text-3xl font-black">Rejoindre</h1>
+          <h1 className="text-3xl font-black">{uiText.join}</h1>
           <p className="mt-2 font-bold text-[#d56b1f]">{brand.slogan}</p>
           <input
             value={roomCode}
@@ -102,15 +103,15 @@ export function JoinPage() {
         <section className="mx-auto max-w-md">
           <BrandMark compact className="mb-4" />
           <p className="text-sm text-[#6d563c]">Salon {room.code}</p>
-          <h1 className="mt-1 text-3xl font-black">En attente de joueurs</h1>
+          <h1 className="mt-1 text-3xl font-black">{uiText.waitingPlayers}</h1>
           <div className="mt-4 rounded-md border border-[#e4cfa5] bg-[#fff8ea] p-4 shadow-sm">
             <p className="text-lg font-semibold">
               {room.players.length}/{room.variant.minPlayers} joueurs minimum
             </p>
             <p className="mt-2 text-sm text-[#6d563c]">
               {missingPlayers > 0
-                ? `Encore ${missingPlayers} joueur${missingPlayers > 1 ? "s" : ""} ou IA pour demarrer.`
-                : "La TV peut demarrer la partie."}
+                ? `Encore ${missingPlayers} joueur${missingPlayers > 1 ? "s" : ""} ou IA pour démarrer.`
+                : "La TV peut démarrer la partie."}
             </p>
           </div>
           <div className="mt-5 space-y-2">
@@ -124,7 +125,7 @@ export function JoinPage() {
                   {player.isBot ? " - IA" : ""}
                 </span>
                 <span className={player.connected ? "text-[#2f8f5b]" : "text-[#b94135]"}>
-                  {player.connected ? "connecte" : "hors ligne"}
+                  {player.connected ? uiText.connected : uiText.offline}
                 </span>
               </div>
             ))}

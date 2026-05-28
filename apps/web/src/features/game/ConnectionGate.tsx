@@ -15,11 +15,11 @@ export function ConnectionGate({ message, onRetry }: ConnectionGateProps) {
         <p className="text-sm font-semibold uppercase tracking-normal text-[#2f8f5b]">Connexion serveur</p>
         <h1 className="mt-2 text-3xl font-black">Connexion en attente</h1>
         <p className="mt-3 text-[#6d563c]">
-          Verifie que le backend tourne et garde cette page ouverte sur la meme adresse reseau que la TV.
+          Vérifie que le backend tourne et garde cette page ouverte sur la même adresse réseau que la TV.
         </p>
         {message ? <p className="mt-3 rounded-md bg-[#ffe1dc] p-3 text-sm text-[#8f2f25]">{message}</p> : null}
         <Button className="mt-5 w-full" icon={<RefreshCw size={18} />} onClick={onRetry}>
-          Reessayer
+          Réessayer
         </Button>
       </section>
     </main>

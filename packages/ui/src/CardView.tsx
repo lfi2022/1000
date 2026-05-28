@@ -9,22 +9,22 @@ const typeStyle: Record<Card["type"], { shell: string; badge: string; label: str
   attack: {
     shell: "border-[#d95d4f] bg-gradient-to-br from-[#ffd4c8] to-[#e97964] text-[#4a1712]",
     badge: "bg-[#b94135] text-white",
-    label: "Hazard",
+    label: "Danger",
   },
   defense: {
     shell: "border-[#5aa8c9] bg-gradient-to-br from-[#d8f0ff] to-[#78bdd8] text-[#173447]",
     badge: "bg-[#287ea2] text-white",
-    label: "Repair",
+    label: "Réparation",
   },
   immunity: {
     shell: "border-[#d99b2b] bg-gradient-to-br from-[#fff0bd] to-[#e5b444] text-[#4a3410]",
     badge: "bg-[#a96f11] text-white",
-    label: "Shield",
+    label: "Bouclier",
   },
   special: {
     shell: "border-[#a987c8] bg-gradient-to-br from-[#eadcff] to-[#b99bda] text-[#34214e]",
     badge: "bg-[#7650a5] text-white",
-    label: "Boost/Event",
+    label: "Boost/Événement",
   },
 };
 

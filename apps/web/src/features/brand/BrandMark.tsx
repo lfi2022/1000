@@ -5,7 +5,7 @@ type BrandMarkProps = {
 
 export const brand = {
   name: "DeadLine",
-  slogan: "Only one reaches the finish line.",
+  slogan: "Un seul franchira la ligne d'arrivée.",
   logo: "/assets/brand/deadline-logo.png",
 };
 
