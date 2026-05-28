@@ -111,6 +111,7 @@ test("turn starts with automatic draw and play passes to next player", () => {
   assert.equal(played.state.players[0]?.hand.length, 6);
   assert.equal(played.state.currentPlayerId, bob.id);
   assert.equal(played.state.players[1]?.hand.length, 7);
+  assert.equal(played.state.log[0]?.type, "card-played");
   assert.equal(played.events.some((event) => event.type === "turn-ended"), true);
   assert.equal(played.events.some((event) => event.type === "card-drawn" && event.playerId === bob.id), true);
 });
@@ -146,6 +147,46 @@ test("repairing a blocking hazard requires Ignition before distance", () => {
   assert.match(distance.events[0]?.type === "action-rejected" ? distance.events[0].reason : "", /ignition/i);
 });
 
+test("useless defense cards are rejected and must be discarded", () => {
+  const base = preparedState([greenLightCard, garageCard], []);
+  const alice = base.players[0];
+  assert.ok(alice);
+  const rolling = {
+    ...base,
+    players: base.players.map((player) => (player.id === alice.id ? { ...player, status: [] } : player)),
+  };
+
+  const ignition = applyAction(rolling, { type: "PLAY_CARD", playerId: alice.id, cardId: greenLightCard.id });
+  assert.equal(ignition.events[0]?.type, "action-rejected");
+  assert.match(ignition.events[0]?.type === "action-rejected" ? ignition.events[0].reason : "", /ne sert pas/i);
+
+  const garage = applyAction(rolling, { type: "PLAY_CARD", playerId: alice.id, cardId: garageCard.id });
+  assert.equal(garage.events[0]?.type, "action-rejected");
+  assert.match(garage.events[0]?.type === "action-rejected" ? garage.events[0].reason : "", /ne sert pas/i);
+
+  const discard = applyAction(rolling, { type: "DISCARD_CARD", playerId: alice.id, cardId: garageCard.id });
+  assert.equal(discard.events[0]?.type, "card-discarded");
+});
+
+test("blocked players can only repair or discard", () => {
+  const base = preparedState([stopAttackCard, garageCard], []);
+  const alice = base.players[0];
+  const bob = base.players[1];
+  assert.ok(alice);
+  assert.ok(bob);
+  const broken = {
+    ...base,
+    players: base.players.map((player) => (player.id === alice.id ? { ...player, status: ["accident" as const] } : player)),
+  };
+
+  const attack = applyAction(broken, { type: "PLAY_CARD", playerId: alice.id, cardId: stopAttackCard.id, targetPlayerId: bob.id });
+  assert.equal(attack.events[0]?.type, "action-rejected");
+  assert.match(attack.events[0]?.type === "action-rejected" ? attack.events[0].reason : "", /reparer ta panne/i);
+
+  const repair = applyAction(broken, { type: "PLAY_CARD", playerId: alice.id, cardId: garageCard.id });
+  assert.equal(repair.events[0]?.type, "card-played");
+});
+
 test("a target can suffer different attacks but not the same attack twice", () => {
   const state = preparedState(
     [stopAttackCard, speedAttackCard, fillerCard, { ...fillerCard, id: "f2" }, { ...fillerCard, id: "f3" }, { ...fillerCard, id: "f4" }],
@@ -158,7 +199,9 @@ test("a target can suffer different attacks but not the same attack twice", () =
 
   const base = {
     ...state,
-    players: state.players.map((player) => (player.id === bob.id ? { ...player, status: [] } : player)),
+    players: state.players.map((player) =>
+      player.id === alice.id || player.id === bob.id ? { ...player, status: [] } : player,
+    ),
   };
   const first = applyAction(base, { type: "PLAY_CARD", playerId: alice.id, cardId: stopAttackCard.id, targetPlayerId: bob.id });
   assert.equal(first.events[0]?.type, "card-played");

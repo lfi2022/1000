@@ -182,3 +182,11 @@
 - Journal TV enrichi avec nom du joueur, carte jouee et cible des attaques.
 - Journal mobile ajoute sous la main du joueur.
 - Textes d'interface francais normalises en ASCII pour eviter les caracteres corrompus.
+
+## v1.5.5-strict-card-play
+
+- Les cartes inutiles sont refusees par le moteur serveur.
+- Impossible de jouer Ignition si le joueur roule deja.
+- Impossible de jouer une reparation si le joueur ne subit pas la panne correspondante.
+- Un joueur bloque doit reparer avec la bonne carte, jouer la protection pertinente ou defausser.
+- Le journal garde l'action principale du joueur en haut, avant les evenements automatiques de tour.

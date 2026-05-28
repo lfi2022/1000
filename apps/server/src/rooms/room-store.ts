@@ -10,9 +10,11 @@ import {
   toRoomPublicState,
 } from "@road-party/game-core";
 import type {
+  Card,
   GameEvent,
   GameState,
   PlayerAction,
+  PlayerStatus,
   PrivatePlayerState,
   PublicGameState,
   RoomPublicState,
@@ -129,16 +131,24 @@ export class RoomStore {
 }
 
 function chooseBotCard(bot: GameState["players"][number], state: GameState) {
-  if (bot.status.includes("stopped")) {
-    return bot.hand.find((card) => card.type === "defense" && card.effect === "stopped") ?? bot.hand.find((card) => card.type !== "distance");
-  }
   return (
-    bot.hand.find((card) => card.type === "defense" && bot.status.includes(card.effect as never)) ??
+    bot.hand.find((card) => canBotUseCard(bot, state, card) && card.type === "defense") ??
+    bot.hand.find((card) => canBotUseCard(bot, state, card) && card.type === "immunity" && card.effect && bot.status.includes(card.effect as PlayerStatus)) ??
     bot.hand.find((card) => card.type === "distance" && canBotPlayDistance(bot, card.value ?? 0)) ??
-    bot.hand.find((card) => card.type === "attack" && chooseBotTarget(bot, state, card.effect)) ??
-    bot.hand.find((card) => card.type === "immunity") ??
-    bot.hand[0]
+    bot.hand.find((card) => canBotUseCard(bot, state, card) && card.type === "attack" && chooseBotTarget(bot, state, card.effect)) ??
+    bot.hand.find((card) => canBotUseCard(bot, state, card) && card.type === "immunity")
   );
+}
+
+function canBotUseCard(bot: GameState["players"][number], state: GameState, card: Card): boolean {
+  const repairsCurrentStatus = card.effect ? bot.status.includes(card.effect as PlayerStatus) : false;
+  const isBlocked = bot.status.some((status) => status !== "speed-limited");
+  if (isBlocked && !repairsCurrentStatus) return false;
+  if (card.type === "defense") return repairsCurrentStatus;
+  if (card.type === "immunity" && card.effect && bot.immunities.includes(card.effect)) return false;
+  if (card.type === "distance") return canBotPlayDistance(bot, card.value ?? 0);
+  if (card.type === "attack") return Boolean(chooseBotTarget(bot, state, card.effect));
+  return true;
 }
 
 function chooseBotTarget(bot: GameState["players"][number], state: GameState, effect: string | undefined) {

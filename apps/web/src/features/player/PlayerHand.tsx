@@ -1,8 +1,8 @@
 import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@road-party/shared";
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
-import { BrandMark } from "../brand/BrandMark";
 import { eventLabel, uiText } from "../../i18n/fr";
+import { BrandMark } from "../brand/BrandMark";
 
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
@@ -18,7 +18,30 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
   const currentPlayer = game?.players.find((player) => player.id === privateState?.playerId);
   const isStopped = currentPlayer?.status.includes("stopped") ?? false;
 
+  function canUseCard(card: Card): boolean {
+    if (!isTurn || !currentPlayer) return false;
+    const repairsCurrentStatus = card.effect ? currentPlayer.status.includes(card.effect as PlayerStatus) : false;
+    const isBlocked = currentPlayer.status.some((status) => status !== "speed-limited");
+    if (isBlocked && !repairsCurrentStatus) return false;
+    if (card.type === "defense") return repairsCurrentStatus;
+    if (card.type === "immunity" && card.effect && currentPlayer.immunities.includes(card.effect)) return false;
+    if (card.type === "distance") {
+      if (currentPlayer.status.includes("stopped") && !currentPlayer.immunities.includes("stopped")) return false;
+      if (currentPlayer.status.some((status) => status !== "speed-limited")) return false;
+      if (currentPlayer.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
+    }
+    if (card.type === "attack") {
+      return opponents.some((player) => {
+        const alreadyHit = card.effect ? player.status.includes(card.effect as PlayerStatus) : false;
+        const protectedTarget = card.effect ? player.immunities.includes(card.effect) : false;
+        return !alreadyHit && !protectedTarget;
+      });
+    }
+    return true;
+  }
+
   function playCard(card: Card) {
+    if (!canUseCard(card)) return;
     if (card.type === "attack") {
       setPendingAttack(card);
       return;
@@ -39,26 +62,27 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
         <div>
           <p className="text-sm text-[#8eb8ff]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? uiText.yourTurn : uiText.waiting}</h1>
-          <p className="mt-1 text-sm text-[#cfe8ff]">
-            {isStopped ? uiText.blockedLane : uiText.freeLane}
-          </p>
+          <p className="mt-1 text-sm text-[#cfe8ff]">{isStopped ? uiText.blockedLane : uiText.freeLane}</p>
         </div>
         <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">{game?.roomCode}</div>
       </header>
 
       <div className="mt-4 rounded-md border border-[#2b7cff]/60 bg-[#101a31] p-3 text-sm text-[#cfe8ff] sm:max-w-md">
-        La pioche est automatique au début de ton tour. Joue une carte ou défausse pour passer au joueur suivant.
+        La pioche est automatique au debut de ton tour. Joue une carte utile ou defausse pour passer au joueur suivant.
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-        {privateState?.hand.map((card) => (
-          <div key={card.id} className="space-y-2">
-            <CardView card={card} disabled={!isTurn} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
-            <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
-              {uiText.discard}
-            </Button>
-          </div>
-        ))}
+        {privateState?.hand.map((card) => {
+          const canPlay = canUseCard(card);
+          return (
+            <div key={card.id} className="space-y-2">
+              <CardView card={card} disabled={!canPlay} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
+              <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
+                {uiText.discard}
+              </Button>
+            </div>
+          );
+        })}
       </div>
 
       {game?.log.length ? (
@@ -91,8 +115,8 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
                     onClick={() => chooseTarget(player.id)}
                   >
                     {player.name}
-                    {alreadyHit ? " - déjà touché" : ""}
-                    {protectedTarget ? " - protégé" : ""}
+                    {alreadyHit ? " - deja touche" : ""}
+                    {protectedTarget ? " - protege" : ""}
                   </Button>
                 );
               })}

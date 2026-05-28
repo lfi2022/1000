@@ -168,6 +168,8 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
     return reject(state, player.id, "Il faut jouer Ignition avant de poser des kilometres.");
   }
+  const playableError = validatePlayableCard(player, card);
+  if (playableError) return reject(state, player.id, playableError);
   if (card.type === "attack") {
     const attackError = validateAttackTarget(state, player.id, targetPlayerId, card.effect);
     if (attackError) return reject(state, player.id, attackError);
@@ -232,6 +234,22 @@ function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: st
   });
 }
 
+function validatePlayableCard(player: GamePlayer, card: Card): string | undefined {
+  const blockingStatuses = player.status.filter((status) => status !== "speed-limited");
+  const repairsCurrentStatus = card.effect ? player.status.includes(card.effect as PlayerStatus) : false;
+
+  if (blockingStatuses.length > 0 && !repairsCurrentStatus) {
+    return "Tu dois reparer ta panne ou defausser une carte.";
+  }
+  if (card.type === "defense" && !repairsCurrentStatus) {
+    return "Cette carte ne sert pas maintenant. Defausse-la si tu veux t'en debarrasser.";
+  }
+  if (card.type === "immunity" && card.effect && player.immunities.includes(card.effect)) {
+    return "Cette protection est deja active.";
+  }
+  return undefined;
+}
+
 function resolveDefenseStatus(player: GamePlayer, effect: PlayerStatus): PlayerStatus[] {
   const repaired = player.status.filter((status) => status !== effect);
   const mustRestart = effect === "accident" || effect === "flat-tire" || effect === "out-of-fuel";
@@ -289,7 +307,7 @@ function appendEvent(state: GameState, event: GameEvent): GameState {
 }
 
 function appendEvents(state: GameState, events: GameEvent[]): GameState {
-  return { ...state, log: [...[...events].reverse(), ...state.log].slice(0, 30) };
+  return { ...state, log: [...events, ...state.log].slice(0, 30) };
 }
 
 function toPublicPlayer(player: GamePlayer): PublicPlayer {
