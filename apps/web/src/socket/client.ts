@@ -13,7 +13,8 @@ export function createSocket(): AppSocket {
   const url = resolveServerUrl();
   return io(url, {
     autoConnect: true,
-    transports: ["websocket", "polling"],
+    transports: ["polling", "websocket"],
+    upgrade: true,
     reconnectionAttempts: 8,
     timeout: 5000,
   });

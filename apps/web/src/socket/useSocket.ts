@@ -19,7 +19,14 @@ export function useSocket(): { socket: AppSocket; connected: boolean; connection
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
     socket.on("connect_error", onConnectError);
+    const timer = window.setTimeout(() => {
+      if (!socket.connected) {
+        setConnected(false);
+        setConnectionError("Connexion Socket.IO trop longue. Le proxy /socket.io ou le backend ne repond pas.");
+      }
+    }, 6500);
     return () => {
+      window.clearTimeout(timer);
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
       socket.off("connect_error", onConnectError);

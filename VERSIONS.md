@@ -76,3 +76,15 @@
 - Proxy Vite en développement vers le backend `localhost:4000`.
 - Proxy Nginx Docker vers le service `server`.
 - Corrige les smartphones qui peuvent charger `/join/:code` mais pas ouvrir le port backend `4000`.
+
+## v1.1.2-stable-host-connect
+
+- Socket.IO demarre en polling puis upgrade en WebSocket.
+- Timeout manuel pour remplacer le spinner infini par un diagnostic.
+- `/host` et `/join/:code` affichent un bouton de reconnexion si le proxy est lent.
+
+## v1.1.3-single-origin-server
+
+- Le serveur Fastify peut servir le build web directement.
+- Nouveau script `pnpm dev:single` pour lancer TV, smartphone et Socket.IO sur le port `4000`.
+- Contourne les timeouts de proxy Vite observes sur certains reseaux Windows/mobile.

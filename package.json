@@ -1,11 +1,12 @@
 {
   "name": "road-party-game",
-  "version": "1.1.1",
+  "version": "1.1.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.12.4",
   "scripts": {
     "dev": "pnpm --parallel --filter @road-party/server --filter @road-party/web dev",
+    "dev:single": "pnpm build && pnpm --filter @road-party/server start",
     "dev:server": "pnpm --filter @road-party/server dev",
     "dev:web": "pnpm --filter @road-party/web dev",
     "build": "pnpm -r --sort build",

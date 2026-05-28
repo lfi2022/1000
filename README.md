@@ -23,6 +23,14 @@ Ouvrir:
 - Smartphone: scanner le QR code ou ouvrir `http://localhost:5173/join/CODE`
 - API santé: `http://localhost:4000/health`
 
+Mode recommandé si un téléphone reste bloqué en chargement:
+
+```bash
+pnpm dev:single
+```
+
+Ouvrir alors la TV sur `http://localhost:4000/host` ou, depuis un téléphone, `http://IP_DU_PC:4000/join/CODE`.
+
 Depuis un smartphone réel, utiliser l'adresse réseau affichée par Vite, par exemple `http://192.168.x.x:5173`. Socket.IO passe par la même origine via `/socket.io`, donc le téléphone n'a pas besoin d'accéder directement au port `4000`.
 
 ## Validation
