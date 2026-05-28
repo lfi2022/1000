@@ -114,9 +114,9 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           </p>
         </div>
         <div className="absolute bottom-5 left-5 right-5 grid max-h-48 gap-2 overflow-auto">
-          {(game?.log ?? []).slice(0, 5).map((event) => (
+          {(game?.log ?? []).slice(0, 7).map((event) => (
             <div key={`${event.type}-${event.at}`} className="rounded-md border border-[#2b7cff]/40 bg-[#081426]/90 px-3 py-2 text-sm text-white shadow-sm">
-              {eventLabel(event)}
+              {eventLabel(event, game?.players ?? room.players)}
             </div>
           ))}
         </div>

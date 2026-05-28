@@ -175,3 +175,10 @@
 - Une reparation de panne, crevaison ou accident impose de rejouer Ignition avant les kilometres.
 - IA ajustee pour jouer ou defausser pendant son tour.
 - Documentation moteur alignee avec le flux classique.
+
+## v1.5.4-action-log
+
+- Serveur local redemarre pour eviter les anciens builds en memoire.
+- Journal TV enrichi avec nom du joueur, carte jouee et cible des attaques.
+- Journal mobile ajoute sous la main du joueur.
+- Textes d'interface francais normalises en ASCII pour eviter les caracteres corrompus.

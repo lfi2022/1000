@@ -2,7 +2,7 @@ import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@r
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
 import { BrandMark } from "../brand/BrandMark";
-import { uiText } from "../../i18n/fr";
+import { eventLabel, uiText } from "../../i18n/fr";
 
 type PlayerHandProps = {
   game?: PublicGameState | undefined;
@@ -60,6 +60,19 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
           </div>
         ))}
       </div>
+
+      {game?.log.length ? (
+        <section className="mt-6 rounded-md border border-[#2b7cff]/50 bg-[#081426] p-3 shadow-[0_0_20px_rgba(0,213,255,0.12)]">
+          <h2 className="text-sm font-bold uppercase tracking-normal text-[#8eb8ff]">Dernieres actions</h2>
+          <div className="mt-3 grid gap-2">
+            {game.log.slice(0, 5).map((event) => (
+              <p key={`${event.type}-${event.at}`} className="rounded-md bg-[#101a31] px-3 py-2 text-sm text-[#cfe8ff]">
+                {eventLabel(event, game.players)}
+              </p>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {pendingAttack ? (
         <div className="fixed inset-0 z-20 grid place-items-end bg-black/60 p-3 sm:place-items-center">
