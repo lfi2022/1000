@@ -41,7 +41,9 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
           <p className="text-sm text-[#6d563c]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
           <p className="mt-1 text-sm text-[#6d563c]">
-            {isStopped ? "Feu rouge: pose un Feu vert avant les kilometres." : "Feu vert: les distances sont autorisees."}
+            {isStopped
+              ? "Traffic Jam: joue Deviation avant les distances."
+              : "Voie libre: les distances sont autorisees."}
           </p>
         </div>
         <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">{game?.weather ?? "clear"}</div>

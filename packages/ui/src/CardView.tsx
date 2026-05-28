@@ -9,22 +9,22 @@ const typeStyle: Record<Card["type"], { shell: string; badge: string; label: str
   attack: {
     shell: "border-[#d95d4f] bg-gradient-to-br from-[#ffd4c8] to-[#e97964] text-[#4a1712]",
     badge: "bg-[#b94135] text-white",
-    label: "Attaque",
+    label: "Hazard",
   },
   defense: {
     shell: "border-[#5aa8c9] bg-gradient-to-br from-[#d8f0ff] to-[#78bdd8] text-[#173447]",
     badge: "bg-[#287ea2] text-white",
-    label: "Parade",
+    label: "Repair",
   },
   immunity: {
     shell: "border-[#d99b2b] bg-gradient-to-br from-[#fff0bd] to-[#e5b444] text-[#4a3410]",
     badge: "bg-[#a96f11] text-white",
-    label: "Botte",
+    label: "Shield",
   },
   special: {
     shell: "border-[#a987c8] bg-gradient-to-br from-[#eadcff] to-[#b99bda] text-[#34214e]",
     badge: "bg-[#7650a5] text-white",
-    label: "Speciale",
+    label: "Boost/Event",
   },
 };
 
@@ -47,6 +47,17 @@ export function CardView({ card, selected = false, disabled = false, onClick }: 
       } ${disabled ? "opacity-50" : "hover:-translate-y-1 active:translate-y-0"}`}
     >
       <div className="pointer-events-none absolute inset-2 rounded-sm border border-white/50" />
+      <div className="pointer-events-none absolute inset-x-6 top-12 grid aspect-square place-items-center rounded-full bg-white/35 text-4xl font-black text-current/35">
+        {card.name.slice(0, 1)}
+      </div>
+      <img
+        src={card.asset}
+        alt=""
+        className="pointer-events-none absolute inset-x-7 top-14 h-20 w-[calc(100%-3.5rem)] object-contain"
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+        }}
+      />
       <div className="relative flex items-start justify-between gap-2">
         <span className={`rounded-sm px-2 py-1 text-[10px] font-black uppercase tracking-normal ${style.badge}`}>
           {style.label}

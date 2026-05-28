@@ -7,47 +7,52 @@ import { resolveVariant } from "./variants/index.js";
 
 const distanceCard: Card = {
   id: "distance-test",
-  code: "distance-25",
-  name: "25 km",
+  code: "distance-sprint",
+  name: "Sprint",
   type: "distance",
   value: 25,
   description: "test",
+  asset: "/assets/cards/sprint.png",
 };
 
 const greenLightCard: Card = {
-  id: "green-test",
-  code: "defense-go",
-  name: "Feu vert",
+  id: "deviation-test",
+  code: "repair-deviation",
+  name: "Deviation",
   type: "defense",
   effect: "stopped",
   description: "test",
+  asset: "/assets/cards/deviation.png",
 };
 
 const fillerCard: Card = {
   id: "filler-test",
-  code: "distance-50",
-  name: "50 km",
+  code: "distance-cruise",
+  name: "Cruise",
   type: "distance",
   value: 50,
   description: "test",
+  asset: "/assets/cards/cruise.png",
 };
 
 const stopAttackCard: Card = {
-  id: "attack-stop-test",
-  code: "attack-stop",
-  name: "Feu rouge",
+  id: "hazard-traffic-jam-test",
+  code: "hazard-traffic-jam",
+  name: "Traffic Jam",
   type: "attack",
   effect: "stopped",
   description: "test",
+  asset: "/assets/cards/traffic-jam.png",
 };
 
 const speedAttackCard: Card = {
-  id: "attack-speed-test",
-  code: "attack-speed",
-  name: "Limitation de vitesse",
+  id: "hazard-road-control-test",
+  code: "hazard-road-control",
+  name: "Controle routier",
   type: "attack",
   effect: "speed-limited",
   description: "test",
+  asset: "/assets/cards/controle-routier.png",
 };
 
 test("server-side rules deal private hands and reject out-of-turn actions", () => {
@@ -63,7 +68,7 @@ test("server-side rules deal private hands and reject out-of-turn actions", () =
   assert.equal(result.events[0]?.type, "action-rejected");
 });
 
-test("players start stopped and cannot play distance before green light", () => {
+test("players start stopped and cannot play distance before Deviation", () => {
   const state = preparedState([distanceCard], [fillerCard]);
   const alice = state.players[0];
   assert.ok(alice);
@@ -71,7 +76,7 @@ test("players start stopped and cannot play distance before green light", () => 
 
   const result = applyAction({ ...state, hasDrawnThisTurn: true }, { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id });
   assert.equal(result.events[0]?.type, "action-rejected");
-  assert.match(result.events[0]?.type === "action-rejected" ? result.events[0].reason : "", /feu vert/i);
+  assert.match(result.events[0]?.type === "action-rejected" ? result.events[0].reason : "", /deviation/i);
 });
 
 test("drawing then playing keeps the hand at the configured hand size", () => {
@@ -88,12 +93,13 @@ test("drawing then playing keeps the hand at the configured hand size", () => {
   assert.equal(played.state.players[0]?.hand.length, 6);
 });
 
-test("classic deck matches the original-style 106 card composition without specials", () => {
+test("classic deck matches the DeadLine card composition without specials", () => {
   const deck = createDeck(resolveVariant("classic"));
-  assert.equal(deck.length, 106);
+  assert.equal(deck.length, 107);
   assert.equal(deck.filter((card) => card.type === "special").length, 0);
-  assert.equal(deck.filter((card) => card.code === "defense-go").length, 14);
-  assert.equal(deck.filter((card) => card.code === "distance-100").length, 12);
+  assert.equal(deck.filter((card) => card.code === "repair-deviation").length, 14);
+  assert.equal(deck.filter((card) => card.code === "distance-full-speed").length, 12);
+  assert.ok(deck.every((card) => card.asset.startsWith("/assets/cards/")));
 });
 
 test("special modes add special cards to the classic base", () => {
@@ -132,10 +138,10 @@ test("a target can suffer different attacks but not the same attack twice", () =
       ...second.state,
       hasDrawnThisTurn: true,
       players: second.state.players.map((player) =>
-        player.id === alice.id ? { ...player, hand: [{ ...stopAttackCard, id: "attack-stop-duplicate" }] } : player,
+        player.id === alice.id ? { ...player, hand: [{ ...stopAttackCard, id: "hazard-traffic-jam-duplicate" }] } : player,
       ),
     },
-    { type: "PLAY_CARD", playerId: alice.id, cardId: "attack-stop-duplicate", targetPlayerId: bob.id },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: "hazard-traffic-jam-duplicate", targetPlayerId: bob.id },
   );
   assert.equal(duplicate.events[0]?.type, "action-rejected");
   assert.match(duplicate.events[0]?.type === "action-rejected" ? duplicate.events[0].reason : "", /deja cette attaque/i);

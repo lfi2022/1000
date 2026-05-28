@@ -32,4 +32,5 @@ export type Card = {
   value?: number | undefined;
   effect?: string | undefined;
   description: string;
+  asset: string;
 };

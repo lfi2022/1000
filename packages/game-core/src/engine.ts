@@ -176,7 +176,7 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   const card = player.hand.find((candidate) => candidate.id === cardId);
   if (!card) return reject(state, player.id, "Carte introuvable dans ta main.");
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
-    return reject(state, player.id, "Il faut un feu vert avant de poser des kilometres.");
+    return reject(state, player.id, "Il faut jouer Deviation avant de poser des kilometres.");
   }
   if (card.type === "attack") {
     const attackError = validateAttackTarget(state, player.id, targetPlayerId, card.effect);

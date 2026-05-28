@@ -135,3 +135,11 @@
 - Logo ajoute dans `apps/web/public/assets/brand/deadline-logo.png`.
 - Dossiers assets prepares pour les futurs logos et pictogrammes de cartes.
 - Branding applique aux ecrans home, host, join, lobby, smartphone, admin, connexion et plateau TV.
+
+## v1.4.1-deadline-cards
+
+- Nomenclature des cartes alignee sur l'univers DEADLINE.
+- Chaque carte expose un champ `asset` vers `/assets/cards/*.png`.
+- Fallback visuel ajoute quand un PNG de carte n'existe pas encore.
+- Gros QR code retire de l'interface TV au profit du code salon et de l'URL.
+- Documentation cartes ajoutee dans `docs/cards.md`.

@@ -1,6 +1,6 @@
 {
   "name": "deadline",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.12.4",
@@ -11,6 +11,7 @@
     "dev:web": "pnpm --filter @road-party/web dev",
     "build": "pnpm -r --sort build",
     "check": "pnpm -r --sort check",
+    "typecheck": "pnpm check",
     "test": "pnpm -r --sort test",
     "lint": "pnpm -r --sort lint",
     "docker:build": "docker compose build",

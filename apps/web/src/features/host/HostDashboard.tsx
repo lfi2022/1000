@@ -1,4 +1,3 @@
-import { QRCodeSVG } from "qrcode.react";
 import type { PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, ProgressBar } from "@road-party/ui";
 import { BrandMark, brand } from "../brand/BrandMark";
@@ -42,8 +41,10 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
           <span className="rounded-md bg-[#ffe08a] px-3 py-1 text-sm font-bold text-[#4a3410]">{room.variant.mode}</span>
         </div>
 
-        <div className="mx-auto mt-5 max-w-64 rounded-md bg-white p-3 xl:max-w-none">
-          <QRCodeSVG value={joinUrl} className="h-full w-full" />
+        <div className="mt-5 rounded-md border border-[#e4cfa5] bg-[#f8f3e8] p-4">
+          <p className="text-sm font-semibold uppercase tracking-normal text-[#6d563c]">Connexion telephone</p>
+          <p className="mt-1 text-4xl font-black tracking-normal">{room.code}</p>
+          <p className="mt-2 text-sm text-[#6d563c]">Ouvrir `/join/{room.code}` depuis le smartphone.</p>
         </div>
         <p className="mt-3 break-all text-sm text-[#6d563c]">{joinUrl}</p>
         <p className="mt-2 text-sm font-bold text-[#d56b1f]">{brand.slogan}</p>

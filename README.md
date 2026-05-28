@@ -39,6 +39,7 @@ Depuis un smartphone reel, utiliser l'adresse reseau affichee par Vite, par exem
 
 - Logo DeadLine: `apps/web/public/assets/brand/deadline-logo.png`
 - Futurs logos, pictogrammes et illustrations de cartes: `apps/web/public/assets/cards/`
+- Nomenclature des cartes: `docs/cards.md`
 
 ## Validation
 
