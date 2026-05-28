@@ -119,3 +119,11 @@
 - Une cible peut cumuler plusieurs attaques differentes.
 - Une cible ne peut pas cumuler deux fois la meme attaque.
 - Les cibles deja touchees ou protegees sont desactivees dans l'interface mobile.
+
+## v1.3.2-family-table-theme
+
+- Theme clair et plus convivial, moins sombre/tech.
+- Palette table de jeu: fond creme, verts, rouges et jaunes chaleureux.
+- Cartes et boutons eclaircis avec contrastes conserves.
+- Plateau TV Phaser passe sur un fond clair.
+- Ecrans lobby, join, admin et connexion harmonises.

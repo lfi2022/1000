@@ -48,7 +48,7 @@ export function HostPage() {
 
   if (!room) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#10141f] px-5 text-white">
+      <main className="grid min-h-screen place-items-center bg-[#f8f3e8] px-5 text-[#3b2a1b]">
         <section className="w-full max-w-xl">
           <h1 className="text-4xl font-black">Créer une partie</h1>
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -58,15 +58,15 @@ export function HostPage() {
                 type="button"
                 onClick={() => setVariantMode(variant.mode)}
                 className={`rounded-md border p-4 text-left capitalize ${
-                  variantMode === variant.mode ? "border-emerald-300 bg-emerald-500/10" : "border-white/10 bg-white/[0.04]"
+                  variantMode === variant.mode ? "border-[#2f8f5b] bg-[#e7f4d7]" : "border-[#e4cfa5] bg-[#fff8ea]"
                 }`}
               >
                 <strong>{variant.mode}</strong>
-                <p className="mt-1 text-sm text-slate-400">{variant.minPlayers}-{variant.maxPlayers} joueurs</p>
+                <p className="mt-1 text-sm text-[#6d563c]">{variant.minPlayers}-{variant.maxPlayers} joueurs</p>
               </button>
             ))}
           </div>
-          {error ? <p className="mt-4 text-rose-300">{error}</p> : null}
+          {error ? <p className="mt-4 text-[#b94135]">{error}</p> : null}
           <Button className="mt-6 w-full" onClick={createRoom}>Créer le salon</Button>
         </section>
       </main>

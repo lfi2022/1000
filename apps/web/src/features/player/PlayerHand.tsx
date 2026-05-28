@@ -33,16 +33,16 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
   }
 
   return (
-    <section className="min-h-screen bg-[#10141f] px-3 py-4 text-white sm:px-5">
+    <section className="min-h-screen bg-[#f8f3e8] px-3 py-4 text-[#3b2a1b] sm:px-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-400">Salon {game?.roomCode}</p>
+          <p className="text-sm text-[#6d563c]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? "A toi de jouer" : "En attente"}</h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-[#6d563c]">
             {isStopped ? "Feu rouge: pose un Feu vert avant les kilometres." : "Feu vert: les distances sont autorisees."}
           </p>
         </div>
-        <div className="rounded-md bg-white/10 px-3 py-2 text-sm">{game?.weather ?? "clear"}</div>
+        <div className="rounded-md bg-[#fff8ea] px-3 py-2 text-sm shadow-sm ring-1 ring-[#e4cfa5]">{game?.weather ?? "clear"}</div>
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
@@ -63,8 +63,8 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
 
       {pendingAttack ? (
         <div className="fixed inset-0 z-20 grid place-items-end bg-black/60 p-3 sm:place-items-center">
-          <section className="w-full max-w-md rounded-md border border-white/10 bg-[#151b29] p-4 shadow-2xl">
-            <p className="text-sm font-semibold uppercase tracking-normal text-rose-300">Choisir une cible</p>
+          <section className="w-full max-w-md rounded-md border border-[#e4cfa5] bg-[#fff8ea] p-4 text-[#3b2a1b] shadow-2xl">
+            <p className="text-sm font-semibold uppercase tracking-normal text-[#b94135]">Choisir une cible</p>
             <h2 className="mt-1 text-2xl font-black">{pendingAttack.name}</h2>
             <div className="mt-4 grid gap-2">
               {opponents.map((player) => {
