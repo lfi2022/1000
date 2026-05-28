@@ -1,4 +1,4 @@
-import type { PrivatePlayerState, PublicGameState } from "@road-party/shared";
+import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@road-party/shared";
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
 
@@ -12,11 +12,25 @@ type PlayerHandProps = {
 };
 
 export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, onPlay }: PlayerHandProps) {
-  const [targetPlayerId, setTargetPlayerId] = useState<string>("");
+  const [pendingAttack, setPendingAttack] = useState<Card>();
   const isTurn = privateState?.canAct ?? false;
   const opponents = game?.players.filter((player) => player.id !== privateState?.playerId) ?? [];
   const currentPlayer = game?.players.find((player) => player.id === privateState?.playerId);
   const isStopped = currentPlayer?.status.includes("stopped") ?? false;
+
+  function playCard(card: Card) {
+    if (card.type === "attack") {
+      setPendingAttack(card);
+      return;
+    }
+    onPlay(card.id);
+  }
+
+  function chooseTarget(targetPlayerId: string) {
+    if (!pendingAttack) return;
+    onPlay(pendingAttack.id, targetPlayerId);
+    setPendingAttack(undefined);
+  }
 
   return (
     <section className="min-h-screen bg-[#10141f] px-3 py-4 text-white sm:px-5">
@@ -30,34 +44,52 @@ export function PlayerHand({ game, privateState, onDraw, onEndTurn, onDiscard, o
         </div>
         <div className="rounded-md bg-white/10 px-3 py-2 text-sm">{game?.weather ?? "clear"}</div>
       </header>
+
       <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
         <Button disabled={!isTurn} onClick={onDraw}>Piocher</Button>
         <Button disabled={!isTurn} variant="secondary" onClick={onEndTurn}>Fin du tour</Button>
       </div>
-      <label className="mt-5 block text-sm font-semibold text-slate-300" htmlFor="target">
-        Cible
-      </label>
-      <select
-        id="target"
-        value={targetPlayerId}
-        onChange={(event) => setTargetPlayerId(event.target.value)}
-        className="mt-2 w-full rounded-md border border-white/10 bg-white/[0.06] px-3 py-3 text-white"
-      >
-        <option value="">Aucune</option>
-        {opponents.map((player) => (
-          <option key={player.id} value={player.id}>{player.name}</option>
-        ))}
-      </select>
+
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {privateState?.hand.map((card) => (
           <div key={card.id} className="space-y-2">
-            <CardView card={card} disabled={!isTurn} onClick={() => onPlay(card.id, targetPlayerId || undefined)} />
+            <CardView card={card} disabled={!isTurn} selected={pendingAttack?.id === card.id} onClick={() => playCard(card)} />
             <Button className="w-full" variant="ghost" disabled={!isTurn} onClick={() => onDiscard(card.id)}>
               Defausser
             </Button>
           </div>
         ))}
       </div>
+
+      {pendingAttack ? (
+        <div className="fixed inset-0 z-20 grid place-items-end bg-black/60 p-3 sm:place-items-center">
+          <section className="w-full max-w-md rounded-md border border-white/10 bg-[#151b29] p-4 shadow-2xl">
+            <p className="text-sm font-semibold uppercase tracking-normal text-rose-300">Choisir une cible</p>
+            <h2 className="mt-1 text-2xl font-black">{pendingAttack.name}</h2>
+            <div className="mt-4 grid gap-2">
+              {opponents.map((player) => {
+                const alreadyHit = pendingAttack.effect ? player.status.includes(pendingAttack.effect as PlayerStatus) : false;
+                const protectedTarget = pendingAttack.effect ? player.immunities.includes(pendingAttack.effect) : false;
+                return (
+                  <Button
+                    key={player.id}
+                    variant={alreadyHit || protectedTarget ? "ghost" : "secondary"}
+                    disabled={alreadyHit || protectedTarget}
+                    onClick={() => chooseTarget(player.id)}
+                  >
+                    {player.name}
+                    {alreadyHit ? " - deja touche" : ""}
+                    {protectedTarget ? " - protege" : ""}
+                  </Button>
+                );
+              })}
+            </div>
+            <Button className="mt-4 w-full" variant="ghost" onClick={() => setPendingAttack(undefined)}>
+              Annuler
+            </Button>
+          </section>
+        </div>
+      ) : null}
     </section>
   );
 }

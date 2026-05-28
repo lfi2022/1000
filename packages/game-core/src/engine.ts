@@ -178,7 +178,10 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
     return reject(state, player.id, "Il faut un feu vert avant de poser des kilometres.");
   }
-  if (card.type === "attack" && !targetPlayerId) return reject(state, player.id, "Une attaque demande une cible.");
+  if (card.type === "attack") {
+    const attackError = validateAttackTarget(state, player.id, targetPlayerId, card.effect);
+    if (attackError) return reject(state, player.id, attackError);
+  }
   if (card.type === "special" && !state.variants.allowSpecialCards) return reject(state, player.id, "Les cartes spéciales sont désactivées.");
 
   let players = state.players.map((candidate) =>
@@ -241,6 +244,22 @@ function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: st
     if (candidate.id !== targetPlayerId || candidate.id === playerId || candidate.immunities.includes(effect)) return candidate;
     return { ...candidate, status: [...new Set([...candidate.status, effect as PlayerStatus])] };
   });
+}
+
+function validateAttackTarget(
+  state: GameState,
+  playerId: string,
+  targetPlayerId: string | undefined,
+  effect: string | undefined,
+): string | undefined {
+  if (!targetPlayerId) return "Une attaque demande une cible.";
+  if (targetPlayerId === playerId) return "Tu ne peux pas te cibler toi-meme.";
+  if (!effect) return "Cette attaque est invalide.";
+  const target = state.players.find((candidate) => candidate.id === targetPlayerId);
+  if (!target) return "Cible introuvable.";
+  if (target.immunities.includes(effect)) return "La cible est protegee contre cette attaque.";
+  if (target.status.includes(effect as PlayerStatus)) return "La cible subit deja cette attaque.";
+  return undefined;
 }
 
 function applySpecial(players: GamePlayer[], playerId: string, card: Card, discardPile: Card[]): GamePlayer[] {

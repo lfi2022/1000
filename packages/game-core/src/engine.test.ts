@@ -32,6 +32,24 @@ const fillerCard: Card = {
   description: "test",
 };
 
+const stopAttackCard: Card = {
+  id: "attack-stop-test",
+  code: "attack-stop",
+  name: "Feu rouge",
+  type: "attack",
+  effect: "stopped",
+  description: "test",
+};
+
+const speedAttackCard: Card = {
+  id: "attack-speed-test",
+  code: "attack-speed",
+  name: "Limitation de vitesse",
+  type: "attack",
+  effect: "speed-limited",
+  description: "test",
+};
+
 test("server-side rules deal private hands and reject out-of-turn actions", () => {
   let state = createInitialGameState("ABCD", "classic");
   state = addPlayer(state, "Alice").state;
@@ -81,6 +99,46 @@ test("classic deck matches the original-style 106 card composition without speci
 test("special modes add special cards to the classic base", () => {
   const deck = createDeck(resolveVariant("chaos"));
   assert.ok(deck.some((card) => card.type === "special"));
+});
+
+test("a target can suffer different attacks but not the same attack twice", () => {
+  const state = preparedState(
+    [stopAttackCard, speedAttackCard, fillerCard, { ...fillerCard, id: "f2" }, { ...fillerCard, id: "f3" }, { ...fillerCard, id: "f4" }],
+    [],
+  );
+  const alice = state.players[0];
+  const bob = state.players[1];
+  assert.ok(alice);
+  assert.ok(bob);
+
+  const base = {
+    ...state,
+    hasDrawnThisTurn: true,
+    players: state.players.map((player) => (player.id === bob.id ? { ...player, status: [] } : player)),
+  };
+  const first = applyAction(base, { type: "PLAY_CARD", playerId: alice.id, cardId: stopAttackCard.id, targetPlayerId: bob.id });
+  assert.equal(first.events[0]?.type, "card-played");
+  assert.deepEqual(first.state.players.find((player) => player.id === bob.id)?.status, ["stopped"]);
+
+  const second = applyAction(
+    { ...first.state, hasDrawnThisTurn: true },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: speedAttackCard.id, targetPlayerId: bob.id },
+  );
+  assert.equal(second.events[0]?.type, "card-played");
+  assert.deepEqual(second.state.players.find((player) => player.id === bob.id)?.status.sort(), ["speed-limited", "stopped"].sort());
+
+  const duplicate = applyAction(
+    {
+      ...second.state,
+      hasDrawnThisTurn: true,
+      players: second.state.players.map((player) =>
+        player.id === alice.id ? { ...player, hand: [{ ...stopAttackCard, id: "attack-stop-duplicate" }] } : player,
+      ),
+    },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: "attack-stop-duplicate", targetPlayerId: bob.id },
+  );
+  assert.equal(duplicate.events[0]?.type, "action-rejected");
+  assert.match(duplicate.events[0]?.type === "action-rejected" ? duplicate.events[0].reason : "", /deja cette attaque/i);
 });
 
 function preparedState(hand: Card[], deck: Card[]): GameState {

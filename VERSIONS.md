@@ -111,3 +111,11 @@
 - Les modes chaos, turbo, meteo et custom ajoutent les cartes speciales.
 - Cartes UI redesign: couleur par famille, valeur lisible et format responsive.
 - Ecrans TV/mobile plus adaptatifs sur petits et grands ecrans.
+
+## v1.3.1-targeted-attacks
+
+- Le choix de cible s'ouvre au moment de jouer une carte attaque.
+- Une attaque exige une cible valide et ne peut pas viser son lanceur.
+- Une cible peut cumuler plusieurs attaques differentes.
+- Une cible ne peut pas cumuler deux fois la meme attaque.
+- Les cibles deja touchees ou protegees sont desactivees dans l'interface mobile.
