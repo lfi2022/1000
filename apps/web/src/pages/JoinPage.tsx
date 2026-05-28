@@ -70,24 +70,24 @@ export function JoinPage() {
 
   if (!room || !privateState) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f8f3e8] px-5 text-[#3b2a1b]">
+      <main className="grid min-h-screen place-items-center bg-[#050914] px-5 text-white">
         <section className="w-full max-w-sm">
           <BrandMark className="mb-5" />
           <h1 className="text-3xl font-black">{uiText.join}</h1>
-          <p className="mt-2 font-bold text-[#d56b1f]">{brand.slogan}</p>
+          <p className="mt-2 font-bold text-[#7cff2f]">{brand.slogan}</p>
           <input
             value={roomCode}
             onChange={(event) => setRoomCode(event.target.value)}
             placeholder="Code salon"
-            className="mt-5 w-full rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-4 py-3 uppercase text-[#3b2a1b]"
+            className="mt-5 w-full rounded-md border border-[#2b7cff]/60 bg-[#101a31] px-4 py-3 uppercase text-white outline-none focus:border-[#00d5ff]"
           />
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Pseudo"
-            className="mt-3 w-full rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-4 py-3 text-[#3b2a1b]"
+            className="mt-3 w-full rounded-md border border-[#2b7cff]/60 bg-[#101a31] px-4 py-3 text-white outline-none focus:border-[#00d5ff]"
           />
-          {error ? <p className="mt-3 text-[#b94135]">{error}</p> : null}
+          {error ? <p className="mt-3 text-[#ff8c84]">{error}</p> : null}
           <Button className="mt-5 w-full" disabled={!normalizedCode || !name.trim()} onClick={join}>
             Entrer
           </Button>
@@ -99,16 +99,16 @@ export function JoinPage() {
   if (room.phase === "lobby") {
     const missingPlayers = Math.max(0, room.variant.minPlayers - room.players.length);
     return (
-      <main className="min-h-screen bg-[#f8f3e8] px-4 py-6 text-[#3b2a1b]">
+      <main className="min-h-screen bg-[#050914] px-4 py-6 text-white">
         <section className="mx-auto max-w-md">
           <BrandMark compact className="mb-4" />
-          <p className="text-sm text-[#6d563c]">Salon {room.code}</p>
+          <p className="text-sm text-[#8eb8ff]">Salon {room.code}</p>
           <h1 className="mt-1 text-3xl font-black">{uiText.waitingPlayers}</h1>
-          <div className="mt-4 rounded-md border border-[#e4cfa5] bg-[#fff8ea] p-4 shadow-sm">
+          <div className="mt-4 rounded-md border border-[#2b7cff]/60 bg-[#101a31] p-4 shadow-sm">
             <p className="text-lg font-semibold">
               {room.players.length}/{room.variant.minPlayers} joueurs minimum
             </p>
-            <p className="mt-2 text-sm text-[#6d563c]">
+            <p className="mt-2 text-sm text-[#cfe8ff]">
               {missingPlayers > 0
                 ? `Encore ${missingPlayers} joueur${missingPlayers > 1 ? "s" : ""} ou IA pour démarrer.`
                 : "La TV peut démarrer la partie."}
@@ -118,13 +118,13 @@ export function JoinPage() {
             {room.players.map((player) => (
               <div
                 key={player.id}
-                className="flex items-center justify-between rounded-md border border-[#e4cfa5] bg-[#fff8ea] px-3 py-3"
+                className="flex items-center justify-between rounded-md border border-[#2b7cff]/60 bg-[#101a31] px-3 py-3"
               >
                 <span className="font-semibold">
                   {player.name}
                   {player.isBot ? " - IA" : ""}
                 </span>
-                <span className={player.connected ? "text-[#2f8f5b]" : "text-[#b94135]"}>
+                <span className={player.connected ? "text-[#7cff2f]" : "text-[#ff8c84]"}>
                   {player.connected ? uiText.connected : uiText.offline}
                 </span>
               </div>

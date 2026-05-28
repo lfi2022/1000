@@ -159,3 +159,10 @@
 - Deck de base recale sur la composition fournie: 108 cartes.
 - Cartes renommees: Ignition, Cale, Embouteillage, A sec, Breakdown, Crevaison, Garage, Quick Fix, Refill, Back on Track, distances et boucliers.
 - Cartes speciales retirees du moteur pour le moment.
+
+## v1.5.2-neon-racing-da
+
+- Direction artistique neon racing appliquee aux ecrans web, au plateau TV et aux composants UI.
+- Les cartes PNG presentes dans `apps/web/public/assets/cards/` deviennent le visuel principal des cartes.
+- Boutons, loader, progress bar, lobby, host et smartphone passent sur une palette nuit urbaine.
+- Plateau Phaser recolore en circuit sombre neon avec pions lumineux.
