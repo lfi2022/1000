@@ -224,3 +224,13 @@
 
 - Suppression du champ score de l'etat public et du modele joueur.
 - La progression affichee et transportee cote client est uniquement exprimee en bornes.
+
+## v1.5.10-restart-vip-exact
+
+- Bouton Relancer ajoute sur la TV quand la partie est terminee.
+- VIP Pass immunise contre Cale et Embouteillage.
+- VIP Pass retire aussi Embouteillage deja actif quand il est joue.
+- Back on Track et Ignition deviennent inutiles quand VIP Pass couvre deja l'effet.
+- Les atouts restent permanents toute la partie.
+- Les cartes bornes et atouts spontanes doivent atteindre 1000 exactement.
+- Le coup fourre peut depasser 1000 bornes et termine la partie.

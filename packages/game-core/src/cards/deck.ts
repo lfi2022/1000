@@ -9,14 +9,14 @@ function cardAsset(slug: string): string {
 const englishTextByCode: Record<string, { name: string; description: string }> = {
   "defense-ignition": { name: "Ignition", description: "Restart and get back in the race." },
   "hazard-stalled": { name: "Stalled", description: "Stops the target." },
-  "hazard-traffic-jam": { name: "Traffic Jam", description: "Limits the target to 50 km cards." },
+  "hazard-traffic-jam": { name: "Traffic Jam", description: "Limits the target to 50 km cards unless VIP Pass is active." },
   "hazard-empty-tank": { name: "Empty Tank", description: "Forces the target to refill." },
   "hazard-breakdown": { name: "Breakdown", description: "Sends the target to the garage." },
   "hazard-flat-tire": { name: "Flat Tire", description: "Forces the target to use a quick fix." },
   "repair-garage": { name: "Garage", description: "Repairs a Breakdown." },
   "repair-quick-fix": { name: "Quick Fix", description: "Repairs a Flat Tire." },
   "repair-refill": { name: "Refill", description: "Cancels Empty Tank." },
-  "repair-back-on-track": { name: "Back on Track", description: "Cancels Traffic Jam." },
+  "repair-back-on-track": { name: "Back on Track", description: "Cancels Traffic Jam if VIP Pass is not active." },
   "distance-sprint": { name: "Sprint", description: "Move forward 25 km." },
   "distance-cruise": { name: "Cruise", description: "Move forward 50 km." },
   "distance-overtake": { name: "Overtake", description: "Move forward 75 km." },
@@ -25,7 +25,7 @@ const englishTextByCode: Record<string, { name: string; description: string }> =
   "shield-reserve-nitro": { name: "Nitro Reserve", description: "Ignores Empty Tank." },
   "shield-pneus-runflat": { name: "RunFlat Tires", description: "Ignores Flat Tires." },
   "shield-reflex-mode": { name: "Reflex Mode", description: "Ignores Breakdowns." },
-  "shield-vip-pass": { name: "VIP Pass", description: "Ignores Stalled." },
+  "shield-vip-pass": { name: "VIP Pass", description: "Ignores Stalled and Traffic Jam." },
 };
 
 const defenseCards: CardTemplate[] = [
@@ -71,7 +71,7 @@ const defenseCards: CardTemplate[] = [
     type: "defense",
     effect: "speed-limited",
     count: 6,
-    description: "Annule un Embouteillage.",
+    description: "Annule un Embouteillage si VIP Pass n'est pas actif.",
     asset: cardAsset("back-on-track"),
   },
 ];
@@ -92,7 +92,7 @@ const attackCards: CardTemplate[] = [
     type: "attack",
     effect: "speed-limited",
     count: 4,
-    description: "La cible est limitee a 50 km.",
+    description: "La cible est limitee a 50 km, sauf VIP Pass.",
     asset: cardAsset("embouteillage"),
   },
   {
@@ -206,7 +206,7 @@ const immunityCards: CardTemplate[] = [
     type: "immunity",
     effect: "stopped",
     count: 1,
-    description: "Ignore Cale.",
+    description: "Ignore Cale et Embouteillage.",
     asset: cardAsset("vip-pass"),
   },
 ];

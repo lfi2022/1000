@@ -29,6 +29,7 @@ export type ClientToServerEvents = {
   ) => void;
   "room:join": (payload: JoinRoomPayload, callback: (response: JoinRoomResponse) => void) => void;
   "game:start": (payload: StartGamePayload) => void;
+  "game:restart": (payload: StartGamePayload) => void;
   "room:add-bot": (payload: AddBotPayload) => void;
   "game:action": (payload: PlayerActionPayload) => void;
   "player:ready": (payload: PlayerReadyPayload) => void;

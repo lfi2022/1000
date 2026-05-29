@@ -66,6 +66,15 @@ export function registerSockets(io: TypedServer, store: RoomStore) {
       }
     });
 
+    socket.on("game:restart", (payload) => {
+      try {
+        const result = store.restart(payload.roomCode);
+        broadcastMutation(io, store, payload.roomCode, result);
+      } catch (error) {
+        socket.emit("error:message", { message: errorMessage(error) });
+      }
+    });
+
     socket.on("game:action", (payload) => {
       try {
         const result = store.apply(payload.roomCode, payload.action);

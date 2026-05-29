@@ -90,11 +90,23 @@ export function startGame(state: GameState, seed = Date.now()): { state: GameSta
     return reject(state, undefined, "La partie a déjà commencé.");
   }
 
+  return dealNewGame(state, seed);
+}
+
+export function restartGame(state: GameState, seed = Date.now()): { state: GameState; events: GameEvent[] } {
+  if (state.phase !== "ended") return reject(state, undefined, "La partie n'est pas terminee.");
+  return dealNewGame({ ...state, phase: "lobby", winnerId: undefined, pendingCounter: undefined }, seed);
+}
+
+function dealNewGame(state: GameState, seed = Date.now()): { state: GameState; events: GameEvent[] } {
+  if (state.players.length < state.variants.minPlayers) {
+    return reject(state, undefined, `Il faut au moins ${state.variants.minPlayers} joueurs.`);
+  }
   let deck = shuffleDeck(createDeck(state.variants), seed);
   const players = state.players.map((player) => {
     const hand = deck.slice(0, state.variants.startingCards);
     deck = deck.slice(state.variants.startingCards);
-    return { ...player, hand, ready: true, status: ["stopped" as PlayerStatus] };
+    return { ...player, hand, ready: true, distance: 0, status: ["stopped" as PlayerStatus], immunities: [] };
   });
   const started: GameEvent = { type: "game-started", at: Date.now() };
   const firstPlayer = players[0];
@@ -106,9 +118,12 @@ export function startGame(state: GameState, seed = Date.now()): { state: GameSta
         ...state,
         players: drawn.state.players,
         deck: drawn.state.deck,
+        discardPile: [],
         phase: "playing",
         currentPlayerId: firstPlayer.id,
         turnStartedAt: Date.now(),
+        winnerId: undefined,
+        pendingCounter: undefined,
       },
       [started, ...drawn.events],
     ),
@@ -178,6 +193,9 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   if (card.type === "distance" && !canPlayDistance(player, card, state.weather)) {
     return reject(state, player.id, "Il faut jouer Ignition avant de poser des kilometres.");
   }
+  if ((card.type === "distance" || card.type === "immunity") && wouldExceedTarget(player, card, state)) {
+    return reject(state, player.id, "Il faut atteindre 1000 bornes exactement.");
+  }
   const playableError = validatePlayableCard(player, card);
   if (playableError) return reject(state, player.id, playableError);
   if (card.type === "attack") {
@@ -197,7 +215,7 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   if (card.type === "distance") {
     players = players.map((candidate) =>
       candidate.id === player.id
-        ? { ...candidate, distance: Math.min(state.variants.targetDistance, candidate.distance + (card.value ?? 0)) }
+        ? { ...candidate, distance: candidate.distance + (card.value ?? 0) }
         : candidate,
     );
   }
@@ -217,13 +235,13 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
         ? {
             ...candidate,
             immunities: [...new Set([...candidate.immunities, card.effect as string])],
-            status: candidate.status.filter((status) => status !== card.effect),
-            distance: Math.min(state.variants.targetDistance, candidate.distance + 100),
+            status: candidate.status.filter((status) => !immunityProtectsEffect(card, status)),
+            distance: candidate.distance + 100,
           }
         : candidate,
     );
   }
-  const winner = players.find((candidate) => candidate.distance >= state.variants.targetDistance);
+  const winner = players.find((candidate) => candidate.distance === state.variants.targetDistance);
   const played: GameEvent = { type: "card-played", playerId: player.id, card, targetPlayerId, at: Date.now() };
   const updated: GameState = {
     ...state,
@@ -249,8 +267,8 @@ function createPendingCounter(
 ): { state: GameState; events: GameEvent[] } | undefined {
   if (!targetPlayerId || !attackCard.effect) return undefined;
   const target = state.players.find((candidate) => candidate.id === targetPlayerId);
-  if (!target || target.immunities.includes(attackCard.effect)) return undefined;
-  const immunityCard = target.hand.find((card) => card.type === "immunity" && card.effect === attackCard.effect);
+  if (!target || playerHasImmunity(target, attackCard.effect)) return undefined;
+  const immunityCard = target.hand.find((card) => immunityProtectsEffect(card, attackCard.effect ?? ""));
   if (!immunityCard) return undefined;
   const played: GameEvent = { type: "card-played", playerId: attackerId, card: attackCard, targetPlayerId, at: Date.now() };
   const available: GameEvent = {
@@ -287,7 +305,7 @@ function counterAttack(state: GameState, player: GamePlayer, cardId: string): { 
   if (pending.targetPlayerId !== player.id) return reject(state, player.id, "Cette contre-attaque ne t'est pas destinee.");
   if (pending.immunityCardId !== cardId) return reject(state, player.id, "Cette carte ne contre pas l'attaque.");
   const immunityCard = player.hand.find((card) => card.id === cardId);
-  if (!immunityCard || immunityCard.type !== "immunity" || immunityCard.effect !== pending.effect) {
+  if (!immunityCard || !immunityProtectsEffect(immunityCard, pending.effect)) {
     return reject(state, player.id, "Atout introuvable dans ta main.");
   }
   const players = state.players.map((candidate) =>
@@ -295,9 +313,9 @@ function counterAttack(state: GameState, player: GamePlayer, cardId: string): { 
       ? {
           ...candidate,
           hand: candidate.hand.filter((card) => card.id !== cardId),
-          immunities: [...new Set([...candidate.immunities, pending.effect])],
-          status: candidate.status.filter((status) => status !== pending.effect),
-          distance: Math.min(state.variants.targetDistance, candidate.distance + 300),
+          immunities: [...new Set([...candidate.immunities, immunityCard.effect as string])],
+          status: candidate.status.filter((status) => !immunityProtectsEffect(immunityCard, status)),
+          distance: candidate.distance + 300,
         }
       : candidate,
   );
@@ -359,9 +377,24 @@ function refillPlayerToStartingCards(state: GameState, playerId: string): { stat
 function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: string | undefined, effect: string | undefined): GamePlayer[] {
   if (!targetPlayerId || !effect) return players;
   return players.map((candidate) => {
-    if (candidate.id !== targetPlayerId || candidate.id === playerId || candidate.immunities.includes(effect)) return candidate;
+    if (candidate.id !== targetPlayerId || candidate.id === playerId || playerHasImmunity(candidate, effect)) return candidate;
     return { ...candidate, status: [...new Set([...candidate.status, effect as PlayerStatus])] };
   });
+}
+
+function wouldExceedTarget(player: GamePlayer, card: Card, state: GameState): boolean {
+  const value = card.type === "distance" ? card.value ?? 0 : card.type === "immunity" ? 100 : 0;
+  return value > 0 && player.distance + value > state.variants.targetDistance;
+}
+
+function playerHasImmunity(player: GamePlayer, effect: string): boolean {
+  return player.immunities.some((immunity) => immunityProtectsEffect({ type: "immunity", effect: immunity }, effect));
+}
+
+function immunityProtectsEffect(card: Pick<Card, "type" | "effect">, effect: string): boolean {
+  if (card.type !== "immunity" || !card.effect) return false;
+  if (card.effect === effect) return true;
+  return card.effect === "stopped" && effect === "speed-limited";
 }
 
 function validatePlayableCard(player: GamePlayer, card: Card): string | undefined {
@@ -397,15 +430,15 @@ function validateAttackTarget(
   if (!effect) return "Cette attaque est invalide.";
   const target = state.players.find((candidate) => candidate.id === targetPlayerId);
   if (!target) return "Cible introuvable.";
-  if (target.immunities.includes(effect)) return "La cible est protegee contre cette attaque.";
+  if (playerHasImmunity(target, effect)) return "La cible est protegee contre cette attaque.";
   if (target.status.includes(effect as PlayerStatus)) return "La cible subit deja cette attaque.";
   return undefined;
 }
 
 function canPlayDistance(player: GamePlayer, card: Card, weather: WeatherEvent): boolean {
-  if (player.status.includes("stopped") && !player.immunities.includes("stopped")) return false;
+  if (player.status.includes("stopped") && !playerHasImmunity(player, "stopped")) return false;
   if (player.status.some((status) => status !== "speed-limited")) return false;
-  if (player.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
+  if (player.status.includes("speed-limited") && !playerHasImmunity(player, "speed-limited") && (card.value ?? 0) > 50) return false;
   if (weather === "fog" && (card.value ?? 0) > 75) return false;
   if (weather === "ice" && (card.value ?? 0) > 50) return false;
   return true;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Card, GameState } from "@road-party/shared";
-import { addPlayer, applyAction, createInitialGameState, startGame } from "./engine.js";
+import { addPlayer, applyAction, createInitialGameState, restartGame, startGame } from "./engine.js";
 import { createDeck } from "./cards/deck.js";
 import { resolveVariant } from "./variants/index.js";
 
@@ -73,6 +73,16 @@ const reflexCard: Card = {
   effect: "accident",
   description: "test",
   asset: "/assets/cards/reflex-mode.png",
+};
+
+const vipCard: Card = {
+  id: "shield-vip-test",
+  code: "shield-vip-pass",
+  name: "VIP Pass",
+  type: "immunity",
+  effect: "stopped",
+  description: "test",
+  asset: "/assets/cards/vip-pass.png",
 };
 
 const breakdownAttackCard: Card = {
@@ -211,6 +221,24 @@ test("immunity cards are playable anytime and add 100 bornes", () => {
   assert.equal(atout.state.players[0]?.distance, 100);
 });
 
+test("distance and spontaneous immunity must land exactly on 1000", () => {
+  const base = preparedState([distanceCard, reflexCard], []);
+  const alice = base.players[0];
+  assert.ok(alice);
+  const nearFinish = {
+    ...base,
+    players: base.players.map((player) => (player.id === alice.id ? { ...player, status: [], distance: 990 } : player)),
+  };
+
+  const distance = applyAction(nearFinish, { type: "PLAY_CARD", playerId: alice.id, cardId: distanceCard.id });
+  assert.equal(distance.events[0]?.type, "action-rejected");
+  assert.match(distance.events[0]?.type === "action-rejected" ? distance.events[0].reason : "", /exactement/i);
+
+  const atout = applyAction(nearFinish, { type: "PLAY_CARD", playerId: alice.id, cardId: reflexCard.id });
+  assert.equal(atout.events[0]?.type, "action-rejected");
+  assert.match(atout.events[0]?.type === "action-rejected" ? atout.events[0].reason : "", /exactement/i);
+});
+
 test("matching immunity in hand offers immediate counter for 300 bornes and refills to six cards", () => {
   const base = preparedState([breakdownAttackCard], [
     { ...fillerCard, id: "draw-1" },
@@ -250,6 +278,81 @@ test("matching immunity in hand offers immediate counter for 300 bornes and refi
   assert.equal(updatedBob?.distance, 300);
   assert.equal(updatedBob?.hand.length, 6);
   assert.deepEqual(updatedBob?.status, []);
+});
+
+test("coup fourre may exceed 1000 and ends the game", () => {
+  const base = preparedState([breakdownAttackCard], [{ ...fillerCard, id: "draw-cf" }]);
+  const alice = base.players[0];
+  const bob = base.players[1];
+  assert.ok(alice);
+  assert.ok(bob);
+  const state = {
+    ...base,
+    players: base.players.map((player) => {
+      if (player.id === alice.id) return { ...player, hand: [breakdownAttackCard], status: [], distance: 0 };
+      if (player.id === bob.id) return { ...player, hand: [{ ...reflexCard, id: "shield-reflex-over" }], status: [], distance: 900 };
+      return player;
+    }),
+  };
+
+  const attack = applyAction(state, { type: "PLAY_CARD", playerId: alice.id, cardId: breakdownAttackCard.id, targetPlayerId: bob.id });
+  const coupFourre = applyAction(attack.state, { type: "COUNTER_ATTACK", playerId: bob.id, cardId: "shield-reflex-over" });
+  assert.equal(coupFourre.state.phase, "ended");
+  assert.equal(coupFourre.state.winnerId, bob.id);
+  assert.equal(coupFourre.state.players.find((player) => player.id === bob.id)?.distance, 1200);
+});
+
+test("VIP Pass protects against stopped and speed limit attacks", () => {
+  const base = preparedState([vipCard, distanceCard], []);
+  const alice = base.players[0];
+  const bob = base.players[1];
+  assert.ok(alice);
+  assert.ok(bob);
+  const withVip = applyAction(
+    { ...base, players: base.players.map((player) => (player.id === alice.id ? { ...player, status: [], distance: 0 } : player)) },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: vipCard.id },
+  ).state;
+  const protectedAlice = withVip.players[0];
+  assert.ok(protectedAlice?.immunities.includes("stopped"));
+
+  const attacked = applyAction(
+    {
+      ...withVip,
+      currentPlayerId: bob.id,
+      players: withVip.players.map((player) => (player.id === bob.id ? { ...player, hand: [speedAttackCard] } : player)),
+    },
+    { type: "PLAY_CARD", playerId: bob.id, cardId: speedAttackCard.id, targetPlayerId: alice.id },
+  );
+  assert.equal(attacked.events[0]?.type, "action-rejected");
+  assert.match(attacked.events[0]?.type === "action-rejected" ? attacked.events[0].reason : "", /protegee/i);
+
+  const fastDistance = applyAction(
+    {
+      ...withVip,
+      currentPlayerId: alice.id,
+      players: withVip.players.map((player) =>
+        player.id === alice.id ? { ...player, hand: [{ ...fillerCard, value: 100 }], status: ["speed-limited" as const] } : player,
+      ),
+    },
+    { type: "PLAY_CARD", playerId: alice.id, cardId: fillerCard.id },
+  );
+  assert.equal(fastDistance.events[0]?.type, "card-played");
+});
+
+test("ended games can be restarted with the same players reset", () => {
+  const base = preparedState([distanceCard], []);
+  const ended = {
+    ...base,
+    phase: "ended" as const,
+    winnerId: base.players[0]?.id,
+    players: base.players.map((player) => ({ ...player, distance: 1000, immunities: ["stopped"], status: [] })),
+  };
+  const restarted = restartGame(ended, 42);
+  assert.equal(restarted.state.phase, "playing");
+  assert.equal(restarted.state.winnerId, undefined);
+  assert.equal(restarted.state.players.every((player) => player.distance === 0), true);
+  assert.equal(restarted.state.players.every((player) => player.status.includes("stopped")), true);
+  assert.equal(restarted.state.players.every((player) => player.immunities.length === 0), true);
 });
 
 test("stopped players can still attack but cannot play distance", () => {

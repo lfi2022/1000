@@ -29,11 +29,12 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay, onCounter, o
     const isBlocked = currentPlayer.status.some((status) => status !== "speed-limited");
     if (card.type === "defense") return repairsCurrentStatus;
     if (card.type === "immunity" && card.effect && currentPlayer.immunities.includes(card.effect)) return false;
+    if (card.type === "immunity" && currentPlayer.distance + 100 > (game?.variants.targetDistance ?? 1000)) return false;
     if (card.type === "immunity") return true;
     if (card.type === "attack") {
       return opponents.some((player) => {
         const alreadyHit = card.effect ? player.status.includes(card.effect as PlayerStatus) : false;
-        const protectedTarget = card.effect ? player.immunities.includes(card.effect) : false;
+        const protectedTarget = card.effect ? playerProtectedAgainst(player, card.effect) : false;
         return !alreadyHit && !protectedTarget;
       });
     }
@@ -41,7 +42,8 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay, onCounter, o
     if (card.type === "distance") {
       if (currentPlayer.status.includes("stopped") && !currentPlayer.immunities.includes("stopped")) return false;
       if (currentPlayer.status.some((status) => status !== "speed-limited")) return false;
-      if (currentPlayer.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
+      if (currentPlayer.status.includes("speed-limited") && !playerProtectedAgainst(currentPlayer, "speed-limited") && (card.value ?? 0) > 50) return false;
+      if (currentPlayer.distance + (card.value ?? 0) > (game?.variants.targetDistance ?? 1000)) return false;
     }
     return true;
   }
@@ -152,7 +154,7 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay, onCounter, o
             <div className="mt-4 grid gap-2">
               {opponents.map((player) => {
                 const alreadyHit = pendingAttack.effect ? player.status.includes(pendingAttack.effect as PlayerStatus) : false;
-                const protectedTarget = pendingAttack.effect ? player.immunities.includes(pendingAttack.effect) : false;
+                const protectedTarget = pendingAttack.effect ? playerProtectedAgainst(player, pendingAttack.effect) : false;
                 return (
                   <Button
                     key={player.id}
@@ -175,4 +177,8 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay, onCounter, o
       ) : null}
     </section>
   );
+}
+
+function playerProtectedAgainst(player: { immunities: string[] }, effect: string): boolean {
+  return player.immunities.some((immunity) => immunity === effect || (immunity === "stopped" && effect === "speed-limited"));
 }

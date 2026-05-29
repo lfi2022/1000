@@ -3,6 +3,7 @@ import {
   applyAction,
   createInitialGameState,
   markDisconnected,
+  restartGame,
   setReady,
   startGame,
   toPrivatePlayerState,
@@ -67,6 +68,12 @@ export class RoomStore {
 
   start(roomCode: string): RoomMutationResult {
     const result = startGame(this.requireRoom(roomCode));
+    this.rooms.set(roomCode, result.state);
+    return this.runBotTurns(roomCode, result.events);
+  }
+
+  restart(roomCode: string): RoomMutationResult {
+    const result = restartGame(this.requireRoom(roomCode));
     this.rooms.set(roomCode, result.state);
     return this.runBotTurns(roomCode, result.events);
   }
@@ -167,14 +174,16 @@ function canBotUseCard(bot: GameState["players"][number], state: GameState, card
 
 function chooseBotTarget(bot: GameState["players"][number], state: GameState, effect: string | undefined) {
   if (!effect) return undefined;
-  return state.players.find(
-    (player) => player.id !== bot.id && !player.immunities.includes(effect) && !player.status.includes(effect as never),
-  );
+  return state.players.find((player) => player.id !== bot.id && !botTargetProtected(player, effect) && !player.status.includes(effect as never));
+}
+
+function botTargetProtected(player: GameState["players"][number], effect: string): boolean {
+  return player.immunities.some((immunity) => immunity === effect || (immunity === "stopped" && effect === "speed-limited"));
 }
 
 function canBotPlayDistance(bot: GameState["players"][number], value: number) {
-  if (bot.status.includes("stopped") && !bot.immunities.includes("stopped")) return false;
+  if (bot.status.includes("stopped") && !botTargetProtected(bot, "stopped")) return false;
   if (bot.status.some((status) => status !== "speed-limited")) return false;
-  if (bot.status.includes("speed-limited") && value > 50) return false;
+  if (bot.status.includes("speed-limited") && !botTargetProtected(bot, "speed-limited") && value > 50) return false;
   return true;
 }

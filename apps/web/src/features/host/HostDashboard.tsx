@@ -9,10 +9,11 @@ type HostDashboardProps = {
   game?: PublicGameState | undefined;
   joinUrl: string;
   onStart: () => void;
+  onRestart: () => void;
   onAddBot: (count?: number) => void;
 };
 
-export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDashboardProps) {
+export function HostDashboard({ room, game, joinUrl, onStart, onRestart, onAddBot }: HostDashboardProps) {
   const target = game?.variants.targetDistance ?? room.variant.targetDistance;
   const canStart = room.players.length >= room.variant.minPlayers && room.phase === "lobby";
   const missingPlayers = Math.max(0, room.variant.minPlayers - room.players.length);
@@ -55,6 +56,9 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
         <div className="mt-5 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
           <Button className="w-full" disabled={!canStart} onClick={onStart}>
             {uiText.start}
+          </Button>
+          <Button className="w-full" variant="secondary" disabled={game?.phase !== "ended"} onClick={onRestart}>
+            Relancer
           </Button>
           <Button className="w-full" variant="secondary" disabled={room.phase !== "lobby"} onClick={() => onAddBot(1)}>
             {uiText.addBot}
