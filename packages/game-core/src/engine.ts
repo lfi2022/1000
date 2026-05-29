@@ -56,7 +56,6 @@ export function addPlayer(
     immunities: [],
     connected: true,
     ready: false,
-    score: 0,
     token,
     isBot,
   };
@@ -450,7 +449,6 @@ function toPublicPlayer(player: GamePlayer): PublicPlayer {
     handCount: player.hand.length,
     status: player.status,
     immunities: player.immunities,
-    score: player.score,
     isBot: player.isBot,
   };
 }

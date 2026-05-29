@@ -27,7 +27,6 @@ export type GamePlayer = {
   immunities: string[];
   connected: boolean;
   ready: boolean;
-  score: number;
   token: string;
   isBot: boolean;
 };

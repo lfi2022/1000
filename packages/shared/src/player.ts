@@ -11,7 +11,6 @@ export type PublicPlayer = {
   handCount: number;
   status: PlayerStatus[];
   immunities: string[];
-  score: number;
   isBot: boolean;
 };
 

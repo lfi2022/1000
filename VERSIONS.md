@@ -219,3 +219,8 @@
 - Ajout d'un exemple de reverse proxy Nginx pour `https://deadline.lfinfo.be`.
 - Documentation de deploiement Linux ajoutee.
 - Pre-prod ajustee pour Nginx Proxy Manager externe `10.0.100.2` vers serveur DeadLine `10.0.100.17:8080`.
+
+## v1.5.9-bornes-only
+
+- Suppression du champ score de l'etat public et du modele joueur.
+- La progression affichee et transportee cote client est uniquement exprimee en bornes.
