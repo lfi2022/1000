@@ -107,6 +107,9 @@ export function eventLabel(event: GameEvent, players: PublicPlayer[] = []): stri
   }
   if (event.type === "card-drawn") return `${playerName(event.playerId)} pioche une carte`;
   if (event.type === "card-discarded") return `${playerName(event.playerId)} defausse ${event.card.name}`;
+  if (event.type === "counter-available") return `${playerName(event.playerId)} peut contrer ${event.attackCard.name}`;
+  if (event.type === "counter-played") return `${playerName(event.playerId)} contre ${event.attackCard.name} avec ${event.immunityCard.name}`;
+  if (event.type === "counter-declined") return `${playerName(event.playerId)} laisse passer ${event.attackCard.name}`;
   if (event.type === "turn-ended") return `Tour termine, a ${playerName(event.nextPlayerId)}`;
   if (event.type === "weather-changed") return "Condition de route modifiee";
   if (event.type === "game-ended") return `${playerName(event.winnerId)} remporte la course`;

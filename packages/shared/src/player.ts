@@ -19,6 +19,7 @@ export type PrivatePlayerState = {
   playerId: PlayerId;
   hand: Card[];
   canAct: boolean;
+  canCounter: boolean;
   token: string;
 };
 

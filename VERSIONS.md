@@ -204,7 +204,18 @@
 - PWA configuree en fullscreen paysage avec service worker cache.
 - Affichage de plusieurs malus et des atouts/bottes actifs sur TV et smartphone.
 - Les cartes defaussees retournent dans la pioche.
-- Les atouts sont jouables a tout moment: +100 points, ou +300 en coup fourre.
+- Les atouts sont jouables a tout moment: +100 bornes, ou +300 en coup fourre.
 - Les attaques sont autorisees meme si le joueur est a l'arret ou en panne.
 - Les reparations non Cale ne demandent plus de rejouer Ignition.
 - Message de fin de partie quand un joueur atteint 1000 km.
+
+## v1.5.8-counter-preprod
+
+- Les atouts ajoutes spontanement donnent 100 bornes, pas des points.
+- Une attaque correspondant a un atout en main propose une contre-attaque immediate.
+- Le coup fourre annule l'attaque, pose l'atout, ajoute 300 bornes et repioche pour revenir a 6 cartes.
+- Ajout des actions serveur `COUNTER_ATTACK` et `DECLINE_COUNTER`.
+- Ajout d'une configuration Docker Compose pre-prod exposee uniquement en local.
+- Ajout d'un exemple de reverse proxy Nginx pour `https://deadline.lfinfo.be`.
+- Documentation de deploiement Linux ajoutee.
+- Pre-prod ajustee pour Nginx Proxy Manager externe `10.0.100.2` vers serveur DeadLine `10.0.100.17:8080`.

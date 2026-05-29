@@ -1,6 +1,6 @@
 {
   "name": "@road-party/web",
-  "version": "1.5.7",
+  "version": "1.5.8",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

@@ -32,6 +32,14 @@ export type GamePlayer = {
   isBot: boolean;
 };
 
+export type PendingCounter = {
+  attackerId: PlayerId;
+  targetPlayerId: PlayerId;
+  attackCard: Card;
+  immunityCardId: string;
+  effect: string;
+};
+
 export type WeatherEvent = "clear" | "rain" | "fog" | "snow" | "ice" | "roadworks" | "traffic";
 
 export type GameState = {
@@ -47,6 +55,7 @@ export type GameState = {
   winnerId?: PlayerId | undefined;
   weather: WeatherEvent;
   turnStartedAt?: number | undefined;
+  pendingCounter?: PendingCounter | undefined;
   log: GameEvent[];
 };
 
@@ -62,12 +71,15 @@ export type PublicGameState = {
   variants: GameVariant;
   winnerId?: PlayerId | undefined;
   weather: WeatherEvent;
+  pendingCounter?: PendingCounter | undefined;
   log: GameEvent[];
 };
 
 export type PlayerAction =
   | { type: "PLAY_CARD"; playerId: string; cardId: string; targetPlayerId?: string | undefined }
-  | { type: "DISCARD_CARD"; playerId: string; cardId: string };
+  | { type: "DISCARD_CARD"; playerId: string; cardId: string }
+  | { type: "COUNTER_ATTACK"; playerId: string; cardId: string }
+  | { type: "DECLINE_COUNTER"; playerId: string };
 
 export type GameEvent =
   | { type: "room-created"; roomCode: string; at: number }
@@ -77,6 +89,9 @@ export type GameEvent =
   | { type: "card-played"; playerId: string; card: Card; targetPlayerId?: string | undefined; at: number }
   | { type: "card-drawn"; playerId: string; at: number }
   | { type: "card-discarded"; playerId: string; card: Card; at: number }
+  | { type: "counter-available"; playerId: string; attackerId: string; attackCard: Card; immunityCardId: string; at: number }
+  | { type: "counter-played"; playerId: string; attackerId: string; attackCard: Card; immunityCard: Card; at: number }
+  | { type: "counter-declined"; playerId: string; attackerId: string; attackCard: Card; at: number }
   | { type: "turn-ended"; playerId: string; nextPlayerId: string; at: number }
   | { type: "weather-changed"; weather: WeatherEvent; at: number }
   | { type: "game-ended"; winnerId: string; at: number }

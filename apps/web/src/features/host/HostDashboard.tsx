@@ -114,7 +114,6 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
                   </span>
                 ))}
               </div>
-              <p className="mt-2 text-xs font-bold text-[#ffd447]">Score: {player.score}</p>
             </div>
           ))}
         </div>

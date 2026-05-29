@@ -49,15 +49,20 @@ export function JoinPage() {
         }
         localStorage.setItem(tokenKey, response.playerToken);
         setRoom(response.room);
-        setPrivateState({ playerId: response.playerId, hand: [], canAct: false, token: response.playerToken });
+        setPrivateState({ playerId: response.playerId, hand: [], canAct: false, canCounter: false, token: response.playerToken });
       },
     );
   }
 
-  function cardAction(type: "PLAY_CARD" | "DISCARD_CARD", cardId: string, targetPlayerId?: string) {
+  function cardAction(type: "PLAY_CARD" | "DISCARD_CARD" | "COUNTER_ATTACK", cardId: string, targetPlayerId?: string) {
     if (!playerId || !room) return;
     const action = type === "PLAY_CARD" ? { type, playerId, cardId, targetPlayerId } : { type, playerId, cardId };
     socket.emit("game:action", { roomCode: room.code, action });
+  }
+
+  function declineCounter() {
+    if (!playerId || !room) return;
+    socket.emit("game:action", { roomCode: room.code, action: { type: "DECLINE_COUNTER", playerId } });
   }
 
   if (!connected && connectionError) return <ConnectionGate message={connectionError} onRetry={() => socket.connect()} />;
@@ -136,6 +141,8 @@ export function JoinPage() {
       privateState={privateState}
       onDiscard={(cardId) => cardAction("DISCARD_CARD", cardId)}
       onPlay={(cardId, targetPlayerId) => cardAction("PLAY_CARD", cardId, targetPlayerId)}
+      onCounter={(cardId) => cardAction("COUNTER_ATTACK", cardId)}
+      onDeclineCounter={declineCounter}
     />
   );
 }

@@ -9,14 +9,19 @@ type PlayerHandProps = {
   privateState?: PrivatePlayerState | undefined;
   onDiscard: (cardId: string) => void;
   onPlay: (cardId: string, targetPlayerId?: string) => void;
+  onCounter: (cardId: string) => void;
+  onDeclineCounter: () => void;
 };
 
-export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHandProps) {
+export function PlayerHand({ game, privateState, onDiscard, onPlay, onCounter, onDeclineCounter }: PlayerHandProps) {
   const [pendingAttack, setPendingAttack] = useState<Card>();
   const isTurn = privateState?.canAct ?? false;
   const opponents = game?.players.filter((player) => player.id !== privateState?.playerId) ?? [];
   const currentPlayer = game?.players.find((player) => player.id === privateState?.playerId);
   const isStopped = currentPlayer?.status.includes("stopped") ?? false;
+  const counterCard = privateState?.canCounter
+    ? privateState.hand.find((card) => card.id === game?.pendingCounter?.immunityCardId)
+    : undefined;
 
   function canUseCard(card: Card): boolean {
     if (!isTurn || !currentPlayer) return false;
@@ -87,7 +92,7 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
         </div>
         <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">
           <p>{game?.roomCode}</p>
-          <p className="text-[#ffd447]">Score {currentPlayer?.score ?? 0}</p>
+          <p className="text-[#ffd447]">{currentPlayer?.distance ?? 0} bornes</p>
         </div>
       </header>
 
@@ -96,6 +101,20 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
           <p className="text-sm font-black uppercase">Fin de partie</p>
           <p className="text-xl font-black">{game.players.find((player) => player.id === game.winnerId)?.name ?? "Un joueur"} atteint 1000 km</p>
         </div>
+      ) : null}
+
+      {privateState?.canCounter && game?.pendingCounter && counterCard ? (
+        <section className="mt-4 rounded-md border border-[#ffd447]/80 bg-[#2a2108] p-3 text-[#ffe58a] shadow-[0_0_24px_rgba(255,212,71,0.18)]">
+          <p className="text-xs font-black uppercase">Coup fourre disponible</p>
+          <h2 className="mt-1 text-xl font-black">
+            Contrer {game.pendingCounter.attackCard.name} avec {counterCard.name}
+          </h2>
+          <p className="mt-1 text-sm">Si tu contres maintenant, tu gagnes 300 bornes et tu repioches pour revenir a 6 cartes.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button onClick={() => onCounter(counterCard.id)}>Contrer</Button>
+            <Button variant="ghost" onClick={onDeclineCounter}>Laisser passer</Button>
+          </div>
+        </section>
       ) : null}
 
       <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">

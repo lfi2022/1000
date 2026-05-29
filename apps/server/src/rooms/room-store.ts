@@ -109,6 +109,19 @@ export class RoomStore {
 
     for (let guard = 0; guard < 24; guard += 1) {
       if (state.phase !== "playing" || !state.currentPlayerId) break;
+      if (state.pendingCounter) {
+        const targetBot = state.players.find((player) => player.id === state.pendingCounter?.targetPlayerId && player.isBot);
+        if (!targetBot) break;
+        const result = applyAction(state, {
+          type: "COUNTER_ATTACK",
+          playerId: targetBot.id,
+          cardId: state.pendingCounter.immunityCardId,
+        });
+        state = result.state;
+        events.push(...result.events);
+        this.rooms.set(roomCode, state);
+        continue;
+      }
       const bot = state.players.find((player) => player.id === state.currentPlayerId && player.isBot);
       if (!bot) break;
       if (bot.hand.length === 0) break;

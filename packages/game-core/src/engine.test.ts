@@ -75,6 +75,16 @@ const reflexCard: Card = {
   asset: "/assets/cards/reflex-mode.png",
 };
 
+const breakdownAttackCard: Card = {
+  id: "hazard-breakdown-test",
+  code: "hazard-breakdown",
+  name: "Breakdown",
+  type: "attack",
+  effect: "accident",
+  description: "test",
+  asset: "/assets/cards/breakdown.png",
+};
+
 test("server-side rules deal private hands and reject out-of-turn actions", () => {
   let state = createInitialGameState("ABCD", "classic");
   state = addPlayer(state, "Alice").state;
@@ -187,32 +197,59 @@ test("discarded cards return to the deck", () => {
   assert.equal(discarded.state.deck.at(-1)?.id, garageCard.id);
 });
 
-test("immunity cards are playable anytime and score 100 or 300 as coup fourre", () => {
+test("immunity cards are playable anytime and add 100 bornes", () => {
   const base = preparedState([reflexCard], []);
   const alice = base.players[0];
   assert.ok(alice);
   const rolling = {
     ...base,
-    players: base.players.map((player) => (player.id === alice.id ? { ...player, status: [], score: 0 } : player)),
+    players: base.players.map((player) => (player.id === alice.id ? { ...player, status: [], distance: 0 } : player)),
   };
 
   const atout = applyAction(rolling, { type: "PLAY_CARD", playerId: alice.id, cardId: reflexCard.id });
   assert.equal(atout.events[0]?.type, "card-played");
-  assert.equal(atout.state.players[0]?.score, 100);
+  assert.equal(atout.state.players[0]?.distance, 100);
+});
 
-  const coupFourreBase = preparedState([{ ...reflexCard, id: "shield-reflex-coup-fourre" }], []);
-  const coupFourreState = {
-    ...coupFourreBase,
-    players: coupFourreBase.players.map((player, index) => (index === 0 ? { ...player, status: ["accident" as const], score: 0 } : player)),
+test("matching immunity in hand offers immediate counter for 300 bornes and refills to six cards", () => {
+  const base = preparedState([breakdownAttackCard], [
+    { ...fillerCard, id: "draw-1" },
+    { ...fillerCard, id: "draw-2" },
+    { ...fillerCard, id: "draw-3" },
+    { ...fillerCard, id: "draw-4" },
+    { ...fillerCard, id: "draw-5" },
+    { ...fillerCard, id: "draw-6" },
+  ]);
+  const alice = base.players[0];
+  const bob = base.players[1];
+  assert.ok(alice);
+  assert.ok(bob);
+  const state = {
+    ...base,
+    players: base.players.map((player) => {
+      if (player.id === alice.id) return { ...player, hand: [breakdownAttackCard], status: [], distance: 0 };
+      if (player.id === bob.id) return { ...player, hand: [{ ...reflexCard, id: "shield-reflex-coup-fourre" }], status: [], distance: 0 };
+      return player;
+    }),
   };
-  const coupFourre = applyAction(coupFourreState, {
-    type: "PLAY_CARD",
-    playerId: coupFourreState.players[0]?.id ?? "",
+
+  const attack = applyAction(state, { type: "PLAY_CARD", playerId: alice.id, cardId: breakdownAttackCard.id, targetPlayerId: bob.id });
+  assert.equal(attack.events[0]?.type, "card-played");
+  assert.equal(attack.events[1]?.type, "counter-available");
+  assert.equal(attack.state.pendingCounter?.targetPlayerId, bob.id);
+  assert.equal(attack.state.players.find((player) => player.id === bob.id)?.status.includes("accident"), false);
+
+  const coupFourre = applyAction(attack.state, {
+    type: "COUNTER_ATTACK",
+    playerId: bob.id,
     cardId: "shield-reflex-coup-fourre",
   });
-  assert.equal(coupFourre.events[0]?.type, "card-played");
-  assert.equal(coupFourre.state.players[0]?.score, 300);
-  assert.deepEqual(coupFourre.state.players[0]?.status, []);
+  assert.equal(coupFourre.events[0]?.type, "counter-played");
+  assert.equal(coupFourre.events.some((event) => event.type === "counter-played"), true);
+  const updatedBob = coupFourre.state.players.find((player) => player.id === bob.id);
+  assert.equal(updatedBob?.distance, 300);
+  assert.equal(updatedBob?.hand.length, 6);
+  assert.deepEqual(updatedBob?.status, []);
 });
 
 test("stopped players can still attack but cannot play distance", () => {
@@ -225,7 +262,7 @@ test("stopped players can still attack but cannot play distance", () => {
     ...base,
     players: base.players.map((player) => {
       if (player.id === alice.id) return { ...player, status: ["accident" as const] };
-      if (player.id === bob.id) return { ...player, status: [] };
+      if (player.id === bob.id) return { ...player, hand: [], status: [] };
       return player;
     }),
   };
@@ -250,7 +287,7 @@ test("a target can suffer different attacks but not the same attack twice", () =
   const base = {
     ...state,
     players: state.players.map((player) =>
-      player.id === alice.id || player.id === bob.id ? { ...player, status: [] } : player,
+      player.id === alice.id || player.id === bob.id ? { ...player, hand: player.id === bob.id ? [] : player.hand, status: [] } : player,
     ),
   };
   const first = applyAction(base, { type: "PLAY_CARD", playerId: alice.id, cardId: stopAttackCard.id, targetPlayerId: bob.id });

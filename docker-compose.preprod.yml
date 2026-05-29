@@ -1,0 +1,40 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        VITE_SERVER_URL: ""
+    ports:
+      - "${DEADLINE_BIND_IP:-10.0.100.17}:${DEADLINE_WEB_PORT:-8080}:80"
+    restart: unless-stopped
+    depends_on:
+      - server
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    expose:
+      - "4000"
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://deadline.lfinfo.be}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://roadgame:${POSTGRES_PASSWORD:-roadgame}@db:5432/roadgame}
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: roadgame
+      POSTGRES_USER: roadgame
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-roadgame}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:

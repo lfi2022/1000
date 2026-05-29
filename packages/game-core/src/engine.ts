@@ -121,9 +121,19 @@ export function applyAction(state: GameState, action: PlayerAction): { state: Ga
   if (state.phase !== "playing") return reject(state, action.playerId, "La partie n'est pas en cours.");
   const player = state.players.find((candidate) => candidate.id === action.playerId);
   if (!player) return reject(state, action.playerId, "Joueur inconnu.");
+
+  if (state.pendingCounter) {
+    if (action.type === "COUNTER_ATTACK") return counterAttack(state, player, action.cardId);
+    if (action.type === "DECLINE_COUNTER") return declineCounter(state, player);
+    return reject(state, action.playerId, "Une contre-attaque est en attente.");
+  }
+
   if (state.currentPlayerId !== action.playerId) return reject(state, action.playerId, "Ce n'est pas ton tour.");
 
   if (action.type === "DISCARD_CARD") return discardCard(state, player, action.cardId);
+  if (action.type === "COUNTER_ATTACK" || action.type === "DECLINE_COUNTER") {
+    return reject(state, action.playerId, "Aucune contre-attaque n'est disponible.");
+  }
   return playCard(state, player, action.cardId, action.targetPlayerId);
 }
 
@@ -175,6 +185,10 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
     const attackError = validateAttackTarget(state, player.id, targetPlayerId, card.effect);
     if (attackError) return reject(state, player.id, attackError);
   }
+  if (card.type === "attack") {
+    const pending = createPendingCounter(state, player.id, card, targetPlayerId);
+    if (pending) return pending;
+  }
   let players = state.players.map((candidate) =>
     candidate.id === player.id ? { ...candidate, hand: candidate.hand.filter((item) => item.id !== cardId) } : candidate,
   );
@@ -199,14 +213,13 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
     );
   }
   if (card.type === "immunity" && card.effect) {
-    const coupFourre = player.status.includes(card.effect as PlayerStatus);
     players = players.map((candidate) =>
       candidate.id === player.id
         ? {
             ...candidate,
             immunities: [...new Set([...candidate.immunities, card.effect as string])],
             status: candidate.status.filter((status) => status !== card.effect),
-            score: candidate.score + (coupFourre ? 300 : 100),
+            distance: Math.min(state.variants.targetDistance, candidate.distance + 100),
           }
         : candidate,
     );
@@ -227,6 +240,121 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
   const advanced = advanceTurn(updated, player.id);
   const events = [played, ...advanced.events];
   return { state: appendEvents(advanced.state, events), events };
+}
+
+function createPendingCounter(
+  state: GameState,
+  attackerId: string,
+  attackCard: Card,
+  targetPlayerId: string | undefined,
+): { state: GameState; events: GameEvent[] } | undefined {
+  if (!targetPlayerId || !attackCard.effect) return undefined;
+  const target = state.players.find((candidate) => candidate.id === targetPlayerId);
+  if (!target || target.immunities.includes(attackCard.effect)) return undefined;
+  const immunityCard = target.hand.find((card) => card.type === "immunity" && card.effect === attackCard.effect);
+  if (!immunityCard) return undefined;
+  const played: GameEvent = { type: "card-played", playerId: attackerId, card: attackCard, targetPlayerId, at: Date.now() };
+  const available: GameEvent = {
+    type: "counter-available",
+    playerId: targetPlayerId,
+    attackerId,
+    attackCard,
+    immunityCardId: immunityCard.id,
+    at: Date.now(),
+  };
+  const updated: GameState = {
+    ...state,
+    discardPile: [attackCard, ...state.discardPile],
+    pendingCounter: {
+      attackerId,
+      targetPlayerId,
+      attackCard,
+      immunityCardId: immunityCard.id,
+      effect: attackCard.effect,
+    },
+    players: state.players.map((candidate) =>
+      candidate.id === attackerId
+        ? { ...candidate, hand: candidate.hand.filter((card) => card.id !== attackCard.id) }
+        : candidate,
+    ),
+  };
+  const events = [played, available];
+  return { state: appendEvents(updated, events), events };
+}
+
+function counterAttack(state: GameState, player: GamePlayer, cardId: string): { state: GameState; events: GameEvent[] } {
+  const pending = state.pendingCounter;
+  if (!pending) return reject(state, player.id, "Aucune contre-attaque n'est disponible.");
+  if (pending.targetPlayerId !== player.id) return reject(state, player.id, "Cette contre-attaque ne t'est pas destinee.");
+  if (pending.immunityCardId !== cardId) return reject(state, player.id, "Cette carte ne contre pas l'attaque.");
+  const immunityCard = player.hand.find((card) => card.id === cardId);
+  if (!immunityCard || immunityCard.type !== "immunity" || immunityCard.effect !== pending.effect) {
+    return reject(state, player.id, "Atout introuvable dans ta main.");
+  }
+  const players = state.players.map((candidate) =>
+    candidate.id === player.id
+      ? {
+          ...candidate,
+          hand: candidate.hand.filter((card) => card.id !== cardId),
+          immunities: [...new Set([...candidate.immunities, pending.effect])],
+          status: candidate.status.filter((status) => status !== pending.effect),
+          distance: Math.min(state.variants.targetDistance, candidate.distance + 300),
+        }
+      : candidate,
+  );
+  const refilled = refillPlayerToStartingCards({ ...state, players, pendingCounter: undefined }, player.id);
+  const counterPlayed: GameEvent = {
+    type: "counter-played",
+    playerId: player.id,
+    attackerId: pending.attackerId,
+    attackCard: pending.attackCard,
+    immunityCard,
+    at: Date.now(),
+  };
+  const winner = refilled.state.players.find((candidate) => candidate.distance >= state.variants.targetDistance);
+  if (winner) {
+    const ended: GameEvent = { type: "game-ended", winnerId: winner.id, at: Date.now() };
+    const events = [counterPlayed, ...refilled.events, ended];
+    return { state: appendEvents({ ...refilled.state, winnerId: winner.id, phase: "ended" }, events), events };
+  }
+  const advanced = advanceTurn(refilled.state, pending.attackerId);
+  const events = [counterPlayed, ...refilled.events, ...advanced.events];
+  return { state: appendEvents(advanced.state, events), events };
+}
+
+function declineCounter(state: GameState, player: GamePlayer): { state: GameState; events: GameEvent[] } {
+  const pending = state.pendingCounter;
+  if (!pending) return reject(state, player.id, "Aucune contre-attaque n'est disponible.");
+  if (pending.targetPlayerId !== player.id) return reject(state, player.id, "Cette contre-attaque ne t'est pas destinee.");
+  const declined: GameEvent = {
+    type: "counter-declined",
+    playerId: player.id,
+    attackerId: pending.attackerId,
+    attackCard: pending.attackCard,
+    at: Date.now(),
+  };
+  const players = applyAttack(state.players, pending.attackerId, pending.targetPlayerId, pending.effect);
+  const advanced = advanceTurn({ ...state, players, pendingCounter: undefined }, pending.attackerId);
+  const events = [declined, ...advanced.events];
+  return { state: appendEvents(advanced.state, events), events };
+}
+
+function refillPlayerToStartingCards(state: GameState, playerId: string): { state: GameState; events: GameEvent[] } {
+  let deck = state.deck;
+  const events: GameEvent[] = [];
+  const players = state.players.map((player) => {
+    if (player.id !== playerId) return player;
+    const hand = [...player.hand];
+    while (hand.length < state.variants.startingCards && deck.length > 0) {
+      const card = deck[0];
+      if (!card) break;
+      hand.push(card);
+      deck = deck.slice(1);
+      events.push({ type: "card-drawn", playerId, at: Date.now() });
+    }
+    return { ...player, hand };
+  });
+  return { state: { ...state, deck, players }, events };
 }
 
 function applyAttack(players: GamePlayer[], playerId: string, targetPlayerId: string | undefined, effect: string | undefined): GamePlayer[] {
@@ -340,6 +468,7 @@ export function toPublicGameState(state: GameState): PublicGameState {
     variants: state.variants,
     winnerId: state.winnerId,
     weather: state.weather,
+    pendingCounter: state.pendingCounter,
     log: state.log,
   };
 }
@@ -350,7 +479,8 @@ export function toPrivatePlayerState(state: GameState, playerId: string): Privat
   return {
     playerId,
     hand: player.hand,
-    canAct: state.phase === "playing" && state.currentPlayerId === playerId,
+    canAct: state.phase === "playing" && state.currentPlayerId === playerId && !state.pendingCounter,
+    canCounter: state.phase === "playing" && state.pendingCounter?.targetPlayerId === playerId,
     token: player.token,
   };
 }
