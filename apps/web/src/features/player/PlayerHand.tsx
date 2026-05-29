@@ -1,7 +1,7 @@
 import type { Card, PlayerStatus, PrivatePlayerState, PublicGameState } from "@road-party/shared";
 import { Button, CardView } from "@road-party/ui";
 import { useState } from "react";
-import { eventLabel, playerStateLabel, playerStateTone, uiText } from "../../i18n/fr";
+import { eventLabel, playerImmunityList, playerStateTone, playerStatusList, uiText } from "../../i18n/fr";
 import { BrandMark } from "../brand/BrandMark";
 
 type PlayerHandProps = {
@@ -22,20 +22,21 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
     if (!isTurn || !currentPlayer) return false;
     const repairsCurrentStatus = card.effect ? currentPlayer.status.includes(card.effect as PlayerStatus) : false;
     const isBlocked = currentPlayer.status.some((status) => status !== "speed-limited");
-    if (isBlocked && !repairsCurrentStatus) return false;
     if (card.type === "defense") return repairsCurrentStatus;
     if (card.type === "immunity" && card.effect && currentPlayer.immunities.includes(card.effect)) return false;
-    if (card.type === "distance") {
-      if (currentPlayer.status.includes("stopped") && !currentPlayer.immunities.includes("stopped")) return false;
-      if (currentPlayer.status.some((status) => status !== "speed-limited")) return false;
-      if (currentPlayer.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
-    }
+    if (card.type === "immunity") return true;
     if (card.type === "attack") {
       return opponents.some((player) => {
         const alreadyHit = card.effect ? player.status.includes(card.effect as PlayerStatus) : false;
         const protectedTarget = card.effect ? player.immunities.includes(card.effect) : false;
         return !alreadyHit && !protectedTarget;
       });
+    }
+    if (isBlocked && !repairsCurrentStatus) return false;
+    if (card.type === "distance") {
+      if (currentPlayer.status.includes("stopped") && !currentPlayer.immunities.includes("stopped")) return false;
+      if (currentPlayer.status.some((status) => status !== "speed-limited")) return false;
+      if (currentPlayer.status.includes("speed-limited") && (card.value ?? 0) > 50) return false;
     }
     return true;
   }
@@ -61,7 +62,7 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
         <div>
           <BrandMark compact className="mb-5 justify-center" />
           <h1 className="text-2xl font-black">Passe ton telephone en paysage</h1>
-          <p className="mt-3 text-sm text-[#cfe8ff]">La main est optimisee pour afficher tes 6 cartes sur une seule ligne.</p>
+          <p className="mt-3 text-sm text-[#cfe8ff]">La main est optimisee pour afficher tes 7 cartes sur une seule ligne.</p>
         </div>
       </div>
 
@@ -71,20 +72,33 @@ export function PlayerHand({ game, privateState, onDiscard, onPlay }: PlayerHand
           <p className="text-sm text-[#8eb8ff]">Salon {game?.roomCode}</p>
           <h1 className="text-2xl font-black">{isTurn ? uiText.yourTurn : uiText.waiting}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className={`rounded-sm border px-2 py-1 text-xs font-black uppercase ${playerStateTone(currentPlayer)}`}>
-              {playerStateLabel(currentPlayer)}
-            </span>
+            {playerStatusList(currentPlayer).map((status) => (
+              <span key={status} className={`rounded-sm border px-2 py-1 text-xs font-black uppercase ${playerStateTone(currentPlayer)}`}>
+                {status}
+              </span>
+            ))}
+            {playerImmunityList(currentPlayer).map((immunity) => (
+              <span key={immunity} className="rounded-sm border border-[#ffd447]/70 bg-[#2a2108] px-2 py-1 text-xs font-black uppercase text-[#ffe58a]">
+                Atout: {immunity}
+              </span>
+            ))}
             <p className="text-sm text-[#cfe8ff]">{isStopped ? uiText.blockedLane : uiText.freeLane}</p>
           </div>
         </div>
-        <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">{game?.roomCode}</div>
+        <div className="rounded-md bg-[#101a31] px-3 py-2 text-sm shadow-sm ring-1 ring-[#2b7cff]/60">
+          <p>{game?.roomCode}</p>
+          <p className="text-[#ffd447]">Score {currentPlayer?.score ?? 0}</p>
+        </div>
       </header>
 
-      <div className="mt-4 rounded-md border border-[#2b7cff]/60 bg-[#101a31] p-3 text-sm text-[#cfe8ff] sm:max-w-md">
-        La pioche est automatique au debut de ton tour. Joue une carte utile ou defausse pour passer au joueur suivant.
-      </div>
+      {game?.phase === "ended" && game.winnerId ? (
+        <div className="mt-4 rounded-md border border-[#ffd447]/80 bg-[#2a2108] p-3 text-center text-[#ffe58a]">
+          <p className="text-sm font-black uppercase">Fin de partie</p>
+          <p className="text-xl font-black">{game.players.find((player) => player.id === game.winnerId)?.name ?? "Un joueur"} atteint 1000 km</p>
+        </div>
+      ) : null}
 
-      <div className="mt-4 grid grid-cols-6 gap-1.5 sm:gap-2">
+      <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
         {privateState?.hand.map((card) => {
           const canPlay = canUseCard(card);
           return (

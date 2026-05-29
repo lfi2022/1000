@@ -197,3 +197,14 @@
 - Etat du joueur affiche aussi sur smartphone.
 - Main smartphone compacte en six colonnes pour voir les cartes sur une ligne.
 - Ecran smartphone force en paysage avec message clair en portrait.
+
+## v1.5.7-playtest-rules-pwa
+
+- Main smartphone alignee sur 7 cartes en largeur.
+- PWA configuree en fullscreen paysage avec service worker cache.
+- Affichage de plusieurs malus et des atouts/bottes actifs sur TV et smartphone.
+- Les cartes defaussees retournent dans la pioche.
+- Les atouts sont jouables a tout moment: +100 points, ou +300 en coup fourre.
+- Les attaques sont autorisees meme si le joueur est a l'arret ou en panne.
+- Les reparations non Cale ne demandent plus de rejouer Ignition.
+- Message de fin de partie quand un joueur atteint 1000 km.

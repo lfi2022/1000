@@ -1,4 +1,4 @@
-import type { GameEvent, GamePhase, PublicPlayer, VariantMode } from "@road-party/shared";
+import type { GameEvent, GamePhase, PlayerStatus, PublicPlayer, VariantMode } from "@road-party/shared";
 
 export const locale = "fr" as const;
 
@@ -46,6 +46,22 @@ export const phaseLabel: Record<GamePhase, string> = {
   ended: "Partie terminee",
 };
 
+export const statusLabel: Record<PlayerStatus, string> = {
+  stopped: "A l'arret",
+  "speed-limited": "Embouteillage",
+  "flat-tire": "Crevaison",
+  "out-of-fuel": "A sec",
+  accident: "En panne",
+};
+
+export const immunityLabel: Record<string, string> = {
+  stopped: "VIP Pass",
+  "speed-limited": "Voie libre",
+  "flat-tire": "Pneus RunFlat",
+  "out-of-fuel": "Reserve Nitro",
+  accident: "Reflex Mode",
+};
+
 export function playerStateLabel(player: PublicPlayer | undefined): string {
   if (!player) return "En attente";
   if (player.status.includes("accident")) return "En panne";
@@ -54,6 +70,16 @@ export function playerStateLabel(player: PublicPlayer | undefined): string {
   if (player.status.includes("stopped")) return "A l'arret";
   if (player.status.includes("speed-limited")) return "Embouteillage";
   return "Roule";
+}
+
+export function playerStatusList(player: PublicPlayer | undefined): string[] {
+  if (!player || player.status.length === 0) return ["Roule"];
+  return player.status.map((status) => statusLabel[status]);
+}
+
+export function playerImmunityList(player: PublicPlayer | undefined): string[] {
+  if (!player || player.immunities.length === 0) return [];
+  return player.immunities.map((immunity) => immunityLabel[immunity] ?? immunity);
 }
 
 export function playerStateTone(player: PublicPlayer | undefined): string {

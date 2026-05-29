@@ -1,7 +1,7 @@
 import type { PublicGameState, RoomPublicState } from "@road-party/shared";
 import { Button, ProgressBar } from "@road-party/ui";
 import { BrandMark, brand } from "../brand/BrandMark";
-import { eventLabel, phaseLabel, playerStateLabel, playerStateTone, uiText, variantLabel } from "../../i18n/fr";
+import { eventLabel, phaseLabel, playerImmunityList, playerStateLabel, playerStateTone, playerStatusList, uiText, variantLabel } from "../../i18n/fr";
 import { PhaserGame } from "../../phaser/PhaserGame";
 
 type HostDashboardProps = {
@@ -102,6 +102,19 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
                 </span>
                 <span>{player.handCount} cartes</span>
               </div>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {playerStatusList(player).map((status) => (
+                  <span key={status} className={`rounded-sm border px-2 py-0.5 text-[10px] font-bold uppercase ${playerStateTone(player)}`}>
+                    {status}
+                  </span>
+                ))}
+                {playerImmunityList(player).map((immunity) => (
+                  <span key={immunity} className="rounded-sm border border-[#ffd447]/70 bg-[#2a2108] px-2 py-0.5 text-[10px] font-bold uppercase text-[#ffe58a]">
+                    Atout: {immunity}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-2 text-xs font-bold text-[#ffd447]">Score: {player.score}</p>
             </div>
           ))}
         </div>
@@ -116,11 +129,25 @@ export function HostDashboard({ room, game, joinUrl, onStart, onAddBot }: HostDa
               (room.phase === "lobby" ? phaseLabel.lobby : uiText.waiting)}
           </p>
           {game ? (
-            <p className={`mt-2 rounded-sm border px-2 py-1 text-sm font-black uppercase ${playerStateTone(game.players.find((player) => player.id === game.currentPlayerId))}`}>
-              {playerStateLabel(game.players.find((player) => player.id === game.currentPlayerId))}
-            </p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {playerStatusList(game.players.find((player) => player.id === game.currentPlayerId)).map((status) => (
+                <span key={status} className={`rounded-sm border px-2 py-1 text-xs font-black uppercase ${playerStateTone(game.players.find((player) => player.id === game.currentPlayerId))}`}>
+                  {status}
+                </span>
+              ))}
+            </div>
           ) : null}
         </div>
+        {game?.phase === "ended" && game.winnerId ? (
+          <div className="absolute inset-0 z-10 grid place-items-center bg-black/65 p-6 text-center backdrop-blur-sm">
+            <div className="rounded-md border border-[#ffd447]/80 bg-[#081426]/95 p-6 shadow-[0_0_36px_rgba(255,212,71,0.28)]">
+              <p className="text-sm font-black uppercase text-[#ffd447]">Fin de partie</p>
+              <h2 className="mt-2 text-4xl font-black">
+                {game.players.find((player) => player.id === game.winnerId)?.name ?? "Un joueur"} atteint 1000 km
+              </h2>
+            </div>
+          </div>
+        ) : null}
         <div className="absolute bottom-5 left-5 right-5 grid max-h-48 gap-2 overflow-auto">
           {(game?.log ?? []).slice(0, 7).map((event) => (
             <div key={`${event.type}-${event.at}`} className="rounded-md border border-[#2b7cff]/40 bg-[#081426]/90 px-3 py-2 text-sm text-white shadow-sm">

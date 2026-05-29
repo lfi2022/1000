@@ -153,6 +153,7 @@ function discardCard(state: GameState, player: GamePlayer, cardId: string): { st
   const updated = {
     ...state,
     discardPile: [card, ...state.discardPile],
+    deck: [...state.deck, card],
     players: state.players.map((candidate) =>
       candidate.id === player.id ? { ...candidate, hand: withoutCard } : candidate,
     ),
@@ -198,12 +199,14 @@ function playCard(state: GameState, player: GamePlayer, cardId: string, targetPl
     );
   }
   if (card.type === "immunity" && card.effect) {
+    const coupFourre = player.status.includes(card.effect as PlayerStatus);
     players = players.map((candidate) =>
       candidate.id === player.id
         ? {
             ...candidate,
             immunities: [...new Set([...candidate.immunities, card.effect as string])],
             status: candidate.status.filter((status) => status !== card.effect),
+            score: candidate.score + (coupFourre ? 300 : 100),
           }
         : candidate,
     );
@@ -238,23 +241,22 @@ function validatePlayableCard(player: GamePlayer, card: Card): string | undefine
   const blockingStatuses = player.status.filter((status) => status !== "speed-limited");
   const repairsCurrentStatus = card.effect ? player.status.includes(card.effect as PlayerStatus) : false;
 
+  if (card.type === "immunity" && card.effect && player.immunities.includes(card.effect)) {
+    return "Cette protection est deja active.";
+  }
+  if (card.type === "immunity") return undefined;
+  if (card.type === "attack") return undefined;
   if (blockingStatuses.length > 0 && !repairsCurrentStatus) {
     return "Tu dois reparer ta panne ou defausser une carte.";
   }
   if (card.type === "defense" && !repairsCurrentStatus) {
     return "Cette carte ne sert pas maintenant. Defausse-la si tu veux t'en debarrasser.";
   }
-  if (card.type === "immunity" && card.effect && player.immunities.includes(card.effect)) {
-    return "Cette protection est deja active.";
-  }
   return undefined;
 }
 
 function resolveDefenseStatus(player: GamePlayer, effect: PlayerStatus): PlayerStatus[] {
-  const repaired = player.status.filter((status) => status !== effect);
-  const mustRestart = effect === "accident" || effect === "flat-tire" || effect === "out-of-fuel";
-  if (!mustRestart || player.immunities.includes("stopped")) return repaired;
-  return [...new Set([...repaired, "stopped" as PlayerStatus])];
+  return player.status.filter((status) => status !== effect);
 }
 
 function validateAttackTarget(

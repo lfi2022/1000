@@ -143,11 +143,12 @@ function chooseBotCard(bot: GameState["players"][number], state: GameState) {
 function canBotUseCard(bot: GameState["players"][number], state: GameState, card: Card): boolean {
   const repairsCurrentStatus = card.effect ? bot.status.includes(card.effect as PlayerStatus) : false;
   const isBlocked = bot.status.some((status) => status !== "speed-limited");
-  if (isBlocked && !repairsCurrentStatus) return false;
   if (card.type === "defense") return repairsCurrentStatus;
   if (card.type === "immunity" && card.effect && bot.immunities.includes(card.effect)) return false;
-  if (card.type === "distance") return canBotPlayDistance(bot, card.value ?? 0);
+  if (card.type === "immunity") return true;
   if (card.type === "attack") return Boolean(chooseBotTarget(bot, state, card.effect));
+  if (isBlocked && !repairsCurrentStatus) return false;
+  if (card.type === "distance") return canBotPlayDistance(bot, card.value ?? 0);
   return true;
 }
 
